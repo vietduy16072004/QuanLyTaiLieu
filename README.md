@@ -1,20 +1,31 @@
-# Quản lý tài liệu học tập
+# Academic Document Library
 
 [![Laravel tests](https://github.com/vietduy16072004/QuanLyTaiLieu/actions/workflows/tests.yml/badge.svg)](https://github.com/vietduy16072004/QuanLyTaiLieu/actions/workflows/tests.yml)
 
-Sinh viên có thể tìm tài liệu theo môn, khoa và loại tài liệu, xem trước PDF hoặc ảnh và lưu tài liệu yêu thích. Giảng viên có kho riêng để đăng, thay thế và quản lý tệp.
+A Laravel 8 and Blade application for sharing course materials. Students can search, preview and bookmark resources. Lecturers can publish documents and manage their own uploads. The interface is in Vietnamese.
 
-![Giao diện quản lý tài liệu](./Screenshot_1.png)
+![Document library dashboard](./Screenshot_1.png)
 
-## Chạy trên máy cá nhân
+## Find a document
 
-Dùng PHP 8.2, Composer 2 và MySQL. Bật các extension `mbstring`, `fileinfo`, `pdo_mysql` và `pdo_sqlite`. SQLite dùng cho kiểm thử. Các lệnh sau chạy từ thư mục gốc của repo.
+| Location | Search options |
+| --- | --- |
+| Catalog | Combine a title keyword with a department, subject and document category. |
+| My documents | Search your uploads by part of a title or an exact document code. |
+| Favorites | Search saved documents using the same title and code options. |
 
-```sh
-composer install
-```
+All three lists support PDF, Word, PowerPoint, image and archive filters. Sort by title, newest or oldest. Dates refer to the time a document was saved in Favorites and the upload date elsewhere. The result count reflects all matches. Each page shows up to 20 items and retains the filters in the URL.
 
-Với bản cài mới, sao chép `.env.example` thành `.env`. Tạo một cơ sở dữ liệu MySQL trống rồi đặt `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` và `DB_PASSWORD` trong `.env`. Không đưa tệp này lên Git. Chỉ tạo khóa ứng dụng khi cài mới.
+Use the eye icon to preview PDFs and images. Download other formats to open them locally. The heart button adds or removes a favorite.
+
+## Local setup
+
+Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.
+
+1. Run `composer install` in the repository root.
+2. For a new installation, copy `.env.example` to `.env` and create an empty MySQL database.
+3. Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `.env`. Keep that file local.
+4. Run these commands. Generate an application key only on a fresh installation.
 
 ```sh
 php artisan key:generate
@@ -22,37 +33,22 @@ php artisan migrate
 php artisan serve
 ```
 
-Mở [trang chủ](http://127.0.0.1:8000). Để đăng ký sinh viên, danh sách khoa cần có ít nhất một mục. Nếu đang dùng cơ sở dữ liệu thử nghiệm trống, chạy lệnh sau trong terminal thứ hai.
+Open [the catalog](http://127.0.0.1:8000). Registration requires at least one department. For a blank development database, run this optional command in another terminal.
 
 ```sh
 php artisan db:seed --class=DemoDepartmentSeeder
 ```
 
-Lệnh này thêm khoa `DEMO` nếu chưa có và giữ nguyên tên khoa đã chỉnh sửa. Mở [Đăng ký](http://127.0.0.1:8000/register) để tạo tài khoản sinh viên. Seeder không tạo người dùng hoặc mật khẩu mặc định.
+The seeder creates department `DEMO` only if it is missing. It preserves existing names and creates no accounts. [Register a student](http://127.0.0.1:8000/register) to try favorites.
 
-## Sử dụng
+The [Dockerfile](Dockerfile) and [Compose configuration](docker-compose.yml) provide an alternative environment. The steps above assume local PHP and MySQL.
 
-| Việc cần làm | Cách thực hiện |
-| --- | --- |
-| Tìm tài liệu chung | Dùng bộ lọc trên trang chủ. Từ khóa và bộ lọc được giữ khi đổi trang. |
-| Tìm trong kho cá nhân hoặc mục yêu thích | Nhập một phần tiêu đề hoặc mã tài liệu đầy đủ. Mỗi trang hiển thị tối đa 20 kết quả. |
-| Xem tài liệu | Chọn biểu tượng mắt. Nếu trình duyệt không xem được định dạng, dùng liên kết tải về. |
-| Quản lý tệp | Dùng tài khoản giảng viên hoặc quản trị. Khi sửa thông tin, để trống trường tệp để giữ bản cũ. |
+## Uploads
 
-Ứng dụng nhận PDF, DOC/DOCX, PPT/PPTX, ZIP, RAR, JPG/JPEG và PNG, tối đa 10 MiB mỗi tệp. Kiểm tra giới hạn `upload_max_filesize`, `post_max_size` và quyền ghi vào `public/uploads` nếu tải lên thất bại. Tệp nằm trong thư mục web công khai nên chỉ dùng tài liệu được phép chia sẻ công khai.
+Lecturers and administrators can upload PDF, DOC, DOCX, PPT, PPTX, ZIP, RAR, JPG, JPEG and PNG files up to 10 MiB. Leave the file field blank when editing metadata to retain the existing file. If uploads fail, check PHP's `upload_max_filesize`, `post_max_size` and write permissions on `public/uploads`.
 
-## Kiểm thử
+**Files in `public/uploads` are publicly accessible.** Only upload materials intended for public distribution.
 
-```sh
-php vendor/bin/phpunit
-```
+## Tests
 
-[Bootstrap kiểm thử](tests/CreatesApplication.php) dùng SQLite trong bộ nhớ. Bộ kiểm thử bao gồm đăng nhập, đăng ký với khoa mẫu, tìm kiếm, phân trang, yêu thích, tên tệp Unicode và thay thế tệp khi lưu thất bại.
-
-Các tệp [Dockerfile](Dockerfile) và [docker-compose.yml](docker-compose.yml) mô tả môi trường Docker tùy chọn. Hướng dẫn trên sử dụng PHP và MySQL cài trực tiếp.
-
-## English quick start
-
-This Laravel 8 and Blade application manages academic documents. Install dependencies with `composer install`, copy `.env.example` to `.env` and configure an empty MySQL database. On a fresh installation, run `php artisan key:generate`, `php artisan migrate` and `php artisan serve`.
-
-For a local demo, run `php artisan db:seed --class=DemoDepartmentSeeder` before registering a student. Files under `public/uploads` are publicly accessible. Run `php vendor/bin/phpunit` with SQLite enabled to test the application.
+Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

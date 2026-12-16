@@ -27,6 +27,14 @@ class DocumentPaginationTest extends TestCase
                 'duong_dan_file' => 'demo.pdf',
             ]);
         }
+        DB::table('tai_lieu')->where('ma_tai_lieu', 'TL02')->update([
+            'ngay_tao' => '2025-03-01', 'duong_dan_file' => 'demo.PDF',
+        ]);
+        $oldest = $this->get('/?format=PDF&sort=oldest')->assertOk()->viewData('dsTaiLieu');
+        $this->assertSame('TL02', $oldest->first()->ma_tai_lieu);
+        $this->assertSame(21, $oldest->total());
+        $this->get('/?format=Word')->assertOk()->assertSee('0 tài liệu');
+        DB::table('tai_lieu')->where('ma_tai_lieu', 'TL02')->update(['ngay_tao' => '2026-01-01']);
         $first = $this->get('/?tu_khoa=Demo')->assertOk()->assertSee('Trang sau');
         $page = $first->viewData('dsTaiLieu');
         $this->assertCount(20, $page);

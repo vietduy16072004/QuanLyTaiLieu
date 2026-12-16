@@ -36,10 +36,9 @@ class HomeController extends Controller
             $query->where('ma_mon', $request->ma_mon);
         }
 
-        $dsTaiLieu = $query->orderByDesc('ngay_tao')
-            ->orderByDesc('ma_tai_lieu')
+        $dsTaiLieu = $query->browse($request->only('format', 'sort'))
             ->paginate(20)
-            ->appends($request->only(['tu_khoa', 'ma_loai', 'ma_khoa', 'ma_mon']));
+            ->appends($request->only(['tu_khoa', 'ma_loai', 'ma_khoa', 'ma_mon', 'format', 'sort']));
 
         // 3. Thống kê & Yêu thích
         $thongKe = null;

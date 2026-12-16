@@ -5,7 +5,8 @@
                value="{{ request('tu_khoa') }}">
         <button type="submit" class="btn btn-primary">Tìm kiếm</button>
     </div>
-    @if(request()->filled('tu_khoa'))
+    @include('partials.document-filters')
+    @if(request()->filled('tu_khoa') || request()->filled('format') || request()->filled('sort'))
         <a href="{{ url()->current() }}" class="btn btn-outline-secondary">Xóa bộ lọc</a>
     @endif
     <span class="text-muted small" role="status">{{ $dsTaiLieu->total() }} tài liệu</span>
