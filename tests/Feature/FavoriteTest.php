@@ -19,7 +19,7 @@ class FavoriteTest extends TestCase
         ]);
         DB::table('tai_lieu')->insert([
             'ma_tai_lieu' => 'TL01', 'ma_nguoi_dang' => 'SV01',
-            'tieu_de' => 'Example', 'duong_dan_file' => 'demo.pdf',
+            "tieu_de" => "Duy's notes", 'duong_dan_file' => 'demo.pdf',
         ]);
         $url = route('tailieu.favorite', 'TL01');
         $this->post($url, ['favorite' => 1])->assertRedirect(route('login'));
@@ -34,7 +34,11 @@ class FavoriteTest extends TestCase
             if ($desired) {
                 $this->actingAs(NguoiDung::findOrFail('SV01'));
                 $this->get(route('tailieu.detail', 'TL01'))->assertOk()->assertSee('name="favorite" value="0"', false);
-                $this->get(route('tailieu.ds_yeuthich'))->assertOk()->assertSee('name="favorite" value="0"', false);
+                $this->get(route('tailieu.ds_yeuthich'))->assertOk()
+                    ->assertSee('name="favorite" value="0"', false)
+                    ->assertSee('data-title="Duy&#039;s notes"', false)
+                    ->assertSee('id="previewDownload"', false)
+                    ->assertDontSee('onclick="showPreview', false);
             }
         }
     }
