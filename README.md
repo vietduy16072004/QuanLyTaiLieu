@@ -42,6 +42,8 @@ Share a collection only when you want anyone with the link to see its name and p
 
 Select Export CSV in the catalog to download all matching pages in the selected order. The UTF-8 file includes document code, title, publication date and file extension. It excludes personal data fields and prefixes formula-like cell content for spreadsheet use.
 
+Open the read-only link for a collection and use Print to format the list for A4. Materials are grouped by subject and include the publication date. Print styles expand links to full addresses and keep entries together where space permits.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.
