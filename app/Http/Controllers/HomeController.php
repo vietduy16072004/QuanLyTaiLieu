@@ -92,6 +92,21 @@ class HomeController extends Controller
         }
 
         // Trả về view chi tiết
-        return view('tailieu.detail', compact('taiLieu', 'daThich'));
+        $related = collect();
+        if ($taiLieu->ma_mon !== null || $taiLieu->ma_loai !== null) {
+            $related = TaiLieu::where('ma_tai_lieu', '<>', $id)
+                ->where(function ($query) use ($taiLieu) {
+                    if ($taiLieu->ma_mon !== null) {
+                        $query->where('ma_mon', $taiLieu->ma_mon);
+                    }
+                    if ($taiLieu->ma_loai !== null) {
+                        $query->orWhere('ma_loai', $taiLieu->ma_loai);
+                    }
+                })
+                ->orderByRaw('CASE WHEN ma_mon = ? THEN 0 ELSE 1 END', [$taiLieu->ma_mon])
+                ->orderByDesc('ngay_tao')->orderByDesc('ma_tai_lieu')->limit(5)->get();
+        }
+
+        return view('tailieu.detail', compact('taiLieu', 'daThich', 'related'));
     }
 }

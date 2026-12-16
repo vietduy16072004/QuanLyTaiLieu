@@ -77,6 +77,19 @@
     </div>
 </div>
 
+@if($related->isNotEmpty())
+    <section class="container mb-4">
+        <h5>Tài liệu liên quan</h5>
+        <div class="list-group">
+            @foreach($related as $item)
+                <a class="list-group-item list-group-item-action" href="{{ route('tailieu.detail', $item->ma_tai_lieu) }}">
+                    {{ $item->tieu_de }}
+                </a>
+            @endforeach
+        </div>
+    </section>
+@endif
+
 <div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl" style="max-width: 90%;"> 
         <div class="modal-content h-100">

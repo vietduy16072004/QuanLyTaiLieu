@@ -22,6 +22,8 @@ Set either date field or both to narrow the results. The range includes the enti
 
 On a document detail page, copy its permanent link or a citation containing the uploader, date, title and URL. If clipboard access is unavailable, copy the highlighted text manually.
 
+Document details suggest up to five other materials, prioritizing the same subject and then the same category. Unclassified documents do not produce unrelated suggestions.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.
