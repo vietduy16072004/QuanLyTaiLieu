@@ -38,6 +38,9 @@
                     </div>
                     @include('partials.citation')
                     @auth
+                        @include('partials.report')
+                    @endauth
+                    @auth
                         @include('partials.notes')
                     @endauth
                     @auth
