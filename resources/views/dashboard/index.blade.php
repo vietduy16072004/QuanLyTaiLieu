@@ -1,6 +1,15 @@
 @extends('layout')
 
 @section('content')
+<section class="card p-3 mb-3">
+    <h5>So sánh lượt đăng tài liệu</h5>
+    <form class="d-flex gap-2 flex-wrap align-items-end">
+        <label>Từ ngày<input type="date" name="start" class="form-control" value="{{ $start->toDateString() }}"></label>
+        <label>Đến ngày<input type="date" name="end" class="form-control" value="{{ $end->toDateString() }}"></label>
+        <button class="btn btn-primary">So sánh</button>
+    </form>
+    <p class="mt-2 mb-0">Kỳ này: {{ $current }} · Kỳ trước ({{ $prior->format('d/m/Y') }} – {{ $start->copy()->subDay()->format('d/m/Y') }}): {{ $previous }} · Chênh lệch: {{ $current - $previous }}</p>
+</section>
 <div class="container-fluid px-md-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>

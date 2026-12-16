@@ -13,7 +13,7 @@ use App\Models\LoaiTaiLieu;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         // 1. Thống kê số lượng
         $totalTaiLieu   = TaiLieu::count();
@@ -45,7 +45,8 @@ class DashboardController extends Controller
         }
 
         // 4. Dữ liệu biểu đồ cột (Theo tháng trong năm nay)
-        $uploadsByMonth = TaiLieu::select(DB::raw('MONTH(ngay_tao) as month'), DB::raw('count(*) as total'))
+        $month = DB::getDriverName() === 'sqlite' ? "CAST(strftime('%m', ngay_tao) AS INTEGER)" : 'MONTH(ngay_tao)';
+        $uploadsByMonth = TaiLieu::select(DB::raw($month . ' as month'), DB::raw('count(*) as total'))
                                  ->whereYear('ngay_tao', date('Y'))
                                  ->groupBy('month')
                                  ->pluck('total', 'month')
@@ -56,7 +57,24 @@ class DashboardController extends Controller
             $monthlyData[] = $uploadsByMonth[$i] ?? 0;
         }
 
+        $period = $request->validate([
+            'start' => 'nullable|date_format:Y-m-d',
+            'end' => 'nullable|date_format:Y-m-d',
+        ]);
+        $start = now()->parse($period['start'] ?? now()->startOfMonth())->startOfDay();
+        $end = now()->parse($period['end'] ?? now())->startOfDay();
+        if ($start->gt($end)) {
+            [$start, $end] = [$end, $start];
+        }
+        $until = $end->copy()->addDay();
+        $prior = $start->copy()->subDays($start->diffInDays($until));
+        $count = fn ($a, $b) => TaiLieu::where('ngay_tao', '>=', $a->toDateString())
+            ->where('ngay_tao', '<', $b->toDateString())->count();
+        $current = $count($start, $until);
+        $previous = $count($prior, $start);
+
         return view('dashboard.index', compact(
+            'start', 'end', 'prior', 'current', 'previous',
             'totalTaiLieu', 
             'totalNguoiDung', 
             'totalMonHoc', 
