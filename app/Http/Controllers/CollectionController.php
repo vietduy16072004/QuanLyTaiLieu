@@ -34,7 +34,8 @@ class CollectionController extends Controller
             ->where('token', $token)->select('collections.id', 'collections.name')->first();
         abort_unless($set, 404);
         $items = TaiLieu::join('collection_items', 'document', '=', 'ma_tai_lieu')
-            ->where('collection_id', $set->id)->orderBy('tieu_de')->get(['ma_tai_lieu','tieu_de']);
+            ->where('collection_id', $set->id)->with('monHoc')->orderBy('ma_mon')->orderBy('tieu_de')
+            ->get(['ma_tai_lieu','tieu_de','ma_mon','ngay_tao']);
         return response()->view('shared', compact('set','items'))
             ->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer')
             ->header('X-Robots-Tag', 'noindex');

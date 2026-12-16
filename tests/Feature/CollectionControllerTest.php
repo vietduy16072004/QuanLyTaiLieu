@@ -31,7 +31,7 @@ class CollectionControllerTest extends TestCase
         $this->get('/collections')->assertOk()->assertSee('Sample');
         $this->post("/collections/$id/share");
         $link = route('shared', DB::table('collection_links')->value('token'));
-        $this->actingAs(NguoiDung::findOrFail('U2'))->get($link)->assertOk()->assertSee('Sample')->assertDontSee('U1');
+        $this->actingAs(NguoiDung::findOrFail('U2'))->get($link)->assertOk()->assertSee('Sample')->assertSee('Chưa phân môn')->assertSee('In danh sách A4')->assertDontSee('U1');
         $this->post("/collections/$id/share", ['revoke'=>1])->assertNotFound();
         $this->actingAs(NguoiDung::findOrFail('U1'))->post("/collections/$id/share", ['revoke'=>1]);
         $this->get($link)->assertNotFound();
