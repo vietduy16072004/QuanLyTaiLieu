@@ -36,18 +36,10 @@ class TaiLieuController extends Controller
 
         $request->validate($rules);
 
-        if ($request->hasFile('file_upload')) {
-            $file = $request->file('file_upload');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads'), $fileName);
-            $filePath = '/uploads/' . $fileName;
-        }
-
         $taiLieu = new TaiLieu();
         $taiLieu->ma_tai_lieu = $request->ma_tai_lieu;
         $taiLieu->tieu_de = $request->tieu_de;
         $taiLieu->mo_ta = $request->mo_ta;
-        $taiLieu->duong_dan_file = $filePath;
         $taiLieu->ma_loai = $request->ma_loai;
         $taiLieu->ma_mon = $request->ma_mon; // Lưu môn học
         $taiLieu->ma_nguoi_dang = Auth::user()->ma_nguoi_dung;
@@ -58,7 +50,7 @@ class TaiLieuController extends Controller
             $taiLieu->ma_khoa = Auth::user()->ma_khoa;
         }
 
-        $taiLieu->save();
+        $this->saveDocument($taiLieu, $request);
 
         return redirect()->route('tailieu.quanly')->with('success', 'Đã thêm tài liệu thành công!');
     }
@@ -92,21 +84,49 @@ class TaiLieuController extends Controller
             $taiLieu->ma_khoa = $request->ma_khoa;
         }
 
-        if ($request->hasFile('file_upload')) {
-            $oldPath = public_path(ltrim($taiLieu->duong_dan_file, '/'));
-            if (file_exists($oldPath)) {
-                unlink($oldPath);
-            }
-
-            $file = $request->file('file_upload');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads'), $fileName);
-            $taiLieu->duong_dan_file = '/uploads/' . $fileName;
-        }
-
-        $taiLieu->save();
+        $this->saveDocument($taiLieu, $request);
 
         return redirect()->route('tailieu.quanly')->with('success', 'Cập nhật tài liệu thành công!');
+    }
+
+    private function saveDocument(TaiLieu $document, Request $request): void
+    {
+        $previous = $document->duong_dan_file;
+        $file = $request->file('file_upload');
+        if ($file) {
+            $name = $file->hashName();
+            $file->move(public_path('uploads'), $name);
+            $document->duong_dan_file = '/uploads/' . $name;
+        }
+
+        try {
+            if (!$document->save()) {
+                throw new \RuntimeException('Không thể lưu tài liệu.');
+            }
+        } catch (\Throwable $error) {
+            if ($file) {
+                File::delete(public_path('uploads/' . $name));
+            }
+            throw $error;
+        }
+
+        if ($file && $previous) {
+            $this->removeUnusedUpload($previous);
+        }
+    }
+
+    private function removeUnusedUpload(string $path): void
+    {
+        $relative = ltrim($path, '/');
+        if (dirname($relative) !== 'uploads' || strpos($relative, '\\') !== false) {
+            return;
+        }
+
+        // Older documents may share the same timestamp-based filename.
+        if (!TaiLieu::whereIn('duong_dan_file', [$relative, '/' . $relative])->exists()
+            && is_file(public_path($relative))) {
+            File::delete(public_path($relative));
+        }
     }
 
     // 5. Xử lý Tải file
@@ -127,11 +147,9 @@ class TaiLieuController extends Controller
     public function destroy($id)
     {
         $taiLieu = TaiLieu::findOrFail($id);
-        $filePath = public_path(ltrim($taiLieu->duong_dan_file, '/'));
-        if (file_exists($filePath)) {
-            unlink($filePath);
+        if ($taiLieu->delete()) {
+            $this->removeUnusedUpload($taiLieu->duong_dan_file);
         }
-        $taiLieu->delete();
         return redirect()->route('tailieu.quanly')->with('success', 'Đã xóa tài liệu!');
     }
 
