@@ -22,14 +22,14 @@
                 <div class="col-md-3 col-12">
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
-                        <input type="text" name="tu_khoa" class="form-control border-start-0 ps-0 bg-light" 
-                               placeholder="Tìm kiếm..." value="{{ request('tu_khoa') }}" 
-                               onchange="this.form.submit()">
+                        <input type="search" name="tu_khoa" aria-label="Từ khóa tìm kiếm" class="form-control border-start-0 ps-0 bg-light"
+                               placeholder="Tìm kiếm..." value="{{ request('tu_khoa') }}"
+                               enterkeyhint="search">
                     </div>
                 </div>
                 <!-- 2. Loại tài liệu -->
                 <div class="col-md-3 col-6">
-                    <select name="ma_loai" class="form-select form-select-sm text-secondary border-0 bg-light" onchange="this.form.submit()">
+                    <select name="ma_loai" aria-label="Loại tài liệu" class="form-select form-select-sm text-secondary border-0 bg-light" onchange="this.form.submit()">
                         <option value="">-- Tất cả Loại --</option>
                         @foreach($dsLoai as $loai)
                             <option value="{{ $loai->ma_loai }}" {{ request('ma_loai') == $loai->ma_loai ? 'selected' : '' }}>
@@ -40,7 +40,7 @@
                 </div>
                 <!-- 3. Khoa -->
                 <div class="col-md-3 col-6">
-                    <select name="ma_khoa" class="form-select form-select-sm text-secondary border-0 bg-light" onchange="this.form.submit()">
+                    <select name="ma_khoa" aria-label="Khoa" class="form-select form-select-sm text-secondary border-0 bg-light" onchange="this.form.submit()">
                         <option value="">-- Tất cả Khoa --</option>
                         @foreach($dsKhoa as $khoa)
                             <option value="{{ $khoa->ma_khoa }}" {{ request('ma_khoa') == $khoa->ma_khoa ? 'selected' : '' }}>
@@ -51,7 +51,7 @@
                 </div>
                 <!-- 4. Môn học -->
                 <div class="col-md-3 col-12">
-                    <select name="ma_mon" class="form-select form-select-sm text-secondary border-0 bg-light" onchange="this.form.submit()">
+                    <select name="ma_mon" aria-label="Môn học" class="form-select form-select-sm text-secondary border-0 bg-light" onchange="this.form.submit()">
                         <option value="">-- Tất cả Môn học --</option>
                         @foreach($dsMonHoc as $mh)
                             <option value="{{ $mh->ma_mon }}" {{ request('ma_mon') == $mh->ma_mon ? 'selected' : '' }}>
@@ -59,6 +59,10 @@
                             </option>
                         @endforeach
                     </select>
+                </div>
+                <div class="col-12 d-flex gap-2 justify-content-end">
+                    <button type="submit" class="btn btn-sm btn-primary">Tìm kiếm</button>
+                    <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary">Xóa bộ lọc</a>
                 </div>
             </form>
         </div>
