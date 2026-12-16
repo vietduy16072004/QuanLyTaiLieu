@@ -46,7 +46,11 @@
                                 <td class="text-center">
                                     @php $duoiFile = pathinfo($tl->duong_dan_file, PATHINFO_EXTENSION); @endphp
                                     <button type="button" class="btn btn-link text-info p-0 mx-1"
-                                        onclick="showPreview('{{ asset($tl->duong_dan_file) }}', '{{ $tl->tieu_de }}', '{{ strtolower($duoiFile) }}')">
+                                        data-bs-toggle="modal" data-bs-target="#previewModal"
+                                        data-url="{{ asset($tl->duong_dan_file) }}"
+                                        data-title="{{ $tl->tieu_de }}" data-ext="{{ strtolower($duoiFile) }}"
+                                        data-download="{{ route('tailieu.download', $tl->ma_tai_lieu) }}"
+                                        aria-label="Xem trước">
                                         <i class="fas fa-eye"></i>
                                     </button>
 
@@ -97,7 +101,11 @@
                             <div class="btn-group btn-group-sm">
                                 @php $duoiFile = pathinfo($tl->duong_dan_file, PATHINFO_EXTENSION); @endphp
                                 <button type="button" class="btn btn-outline-info"
-                                    onclick="showPreview('{{ asset($tl->duong_dan_file) }}', '{{ $tl->tieu_de }}', '{{ strtolower($duoiFile) }}')">
+                                    data-bs-toggle="modal" data-bs-target="#previewModal"
+                                    data-url="{{ asset($tl->duong_dan_file) }}"
+                                    data-title="{{ $tl->tieu_de }}" data-ext="{{ strtolower($duoiFile) }}"
+                                    data-download="{{ route('tailieu.download', $tl->ma_tai_lieu) }}"
+                                    aria-label="Xem trước">
                                     <i class="fas fa-eye"></i>
                                 </button>
                                 <a href="{{ route('tailieu.download', $tl->ma_tai_lieu) }}" class="btn btn-outline-primary">
@@ -122,7 +130,7 @@
 </div>
 
 <!-- Modal xem trước -->
-<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="previewModal" aria-labelledby="previewTitle" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-fullscreen-md-down modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-dark text-white py-2">
@@ -132,7 +140,7 @@
                 </h5>
                 <div class="d-flex">
                     <button type="button" class="btn btn-sm btn-outline-light me-2 d-none d-md-inline"
-                        onclick="toggleFullscreen()">
+                        id="previewFullscreen" aria-label="Toàn màn hình" aria-pressed="false">
                         <i class="fas fa-expand"></i>
                     </button>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -141,14 +149,15 @@
             <div class="modal-body p-0 bg-light">
                 <div id="previewContent" class="d-flex justify-content-center align-items-center"
                     style="height: 75vh; min-height: 400px;">
-                    <iframe id="previewFrame" src="" width="100%" height="100%"
+                    <iframe id="previewFrame" title="Xem trước tài liệu" width="100%" height="100%"
                         style="border: none; display: none;"></iframe>
-                    <img id="previewImage" src="" class="img-fluid"
+                    <img id="previewImage" alt="" class="img-fluid"
                         style="max-height: 100%; object-fit: contain; display: none;">
                     <div id="previewError" class="text-center p-4" style="display: none;">
                         <i class="fas fa-file-archive fa-4x text-secondary mb-3"></i>
-                        <h5 class="text-muted">Định dạng file này không hỗ trợ xem trước!</h5>
+                        <h5 class="text-muted">Không thể xem trước tài liệu này.</h5>
                         <p class="small text-muted mt-2">Vui lòng tải về để xem nội dung.</p>
+                        <a id="previewDownload" class="btn btn-primary btn-sm">Tải về</a>
                     </div>
                 </div>
                 <div class="modal-footer py-2 px-3 border-top bg-white">
@@ -232,47 +241,15 @@
     }
 </style>
 
+@include('partials.preview-script')
 <script>
-    // Hàm bật/tắt fullscreen cho modal
-    function toggleFullscreen() {
-        const modal = document.getElementById('previewModal');
-        modal.classList.toggle('fullscreen');
-
-        const btn = event.currentTarget;
-        if (modal.classList.contains('fullscreen')) {
-            btn.innerHTML = '<i class="fas fa-compress"></i>';
-        } else {
-            btn.innerHTML = '<i class="fas fa-expand"></i>';
-        }
+    const fullscreenButton = document.getElementById('previewFullscreen');
+    function setFullscreen(active) {
+        preview.classList.toggle('fullscreen', active);
+        fullscreenButton.setAttribute('aria-pressed', String(active));
+        fullscreenButton.querySelector('i').className = active ? 'fas fa-compress' : 'fas fa-expand';
     }
-
-    // Xử lý khi modal đóng
-    document.getElementById('previewModal').addEventListener('hidden.bs.modal', function() {
-        this.classList.remove('fullscreen');
-    });
-</script>
-<script>
-    function showPreview(url, title, ext) {
-        document.getElementById('previewTitle').innerText = title;
-        const frame = document.getElementById('previewFrame');
-        const img = document.getElementById('previewImage');
-        const error = document.getElementById('previewError');
-        frame.style.display = 'none';
-        img.style.display = 'none';
-        error.style.display = 'none';
-
-        if (ext === 'pdf') {
-            frame.src = url;
-            frame.style.display = 'block';
-        } else if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) {
-            img.src = url;
-            img.style.display = 'block';
-        } else {
-            error.style.display = 'block';
-        }
-
-        var myModal = new bootstrap.Modal(document.getElementById('previewModal'));
-        myModal.show();
-    }
+    fullscreenButton.addEventListener('click', () => setFullscreen(!preview.classList.contains('fullscreen')));
+    preview.addEventListener('hidden.bs.modal', () => setFullscreen(false));
 </script>
 @endsection
