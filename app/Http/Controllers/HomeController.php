@@ -33,6 +33,10 @@ class HomeController extends Controller
                     ->orWhereRaw("mo_ta LIKE ? ESCAPE '!'", [$pattern]);
             });
         }
+        if ($request->filled('tag')) {
+            $request->validate(['tag' => 'string|max:60']);
+            $query->whereIn('ma_tai_lieu', DB::table('document_tags')->select('document')->where('tag', $request->input('tag')));
+        }
         if ($request->filled('ma_loai')) { // Lọc theo Loại
             $query->where('ma_loai', $request->ma_loai);
         }
@@ -45,7 +49,7 @@ class HomeController extends Controller
 
         $dsTaiLieu = $query->browse($request->only('format', 'sort', 'from', 'to'))
             ->paginate(20)
-            ->appends($request->only(['tu_khoa', 'ma_loai', 'ma_khoa', 'ma_mon', 'format', 'sort', 'from', 'to']));
+            ->appends($request->only(['tu_khoa', 'ma_loai', 'ma_khoa', 'ma_mon', 'format', 'sort', 'from', 'to', 'tag']));
 
         // 3. Thống kê & Yêu thích
         $thongKe = null;
@@ -112,6 +116,7 @@ class HomeController extends Controller
                 ->orderByDesc('ngay_tao')->orderByDesc('ma_tai_lieu')->limit(5)->get();
         }
 
-        return view('tailieu.detail', compact('taiLieu', 'daThich', 'related'));
+        $tags = DB::table('document_tags')->where('document', $id)->orderBy('tag')->pluck('tag');
+        return view('tailieu.detail', compact('tags', 'taiLieu', 'daThich', 'related'));
     }
 }

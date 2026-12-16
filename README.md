@@ -34,6 +34,8 @@ Write a private note on the document page. Edit or delete it there or open Notes
 
 Reading history is off by default. Opt in from the history page to keep the last 30 distinct documents. Clear the list at any time. Turning history off also erases the list.
 
+Lecturers can assign up to ten comma-separated topic tags to their own documents. Administrators can edit any set. Select a tag on a detail page or enter its exact normalized text in the catalog to filter results.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.
