@@ -3,20 +3,25 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DocumentPaginationTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_search_keeps_filters_and_orders_equal_dates_consistently()
     {
-        config(['app.key' => 'base64:' . base64_encode(random_bytes(32)), 'database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
-        foreach (['khoa', 'loai_tai_lieu', 'mon_hoc', 'nguoi_dung'] as $table) {
-            DB::statement("CREATE TABLE $table (ma_khoa TEXT, ma_loai TEXT, ma_mon TEXT, ma_nguoi_dung TEXT)");
-        }
-        DB::statement('CREATE TABLE tai_lieu (ma_tai_lieu TEXT PRIMARY KEY, tieu_de TEXT, ngay_tao TEXT, duong_dan_file TEXT)');
+        DB::table('nguoi_dung')->insert([
+            'ma_nguoi_dung' => 'SV01',
+            'ho_ten' => 'Demo',
+            'email' => 'demo@example.test',
+            'mat_khau' => 'unused',
+        ]);
         for ($n = 1; $n <= 21; $n++) {
             DB::table('tai_lieu')->insert([
                 'ma_tai_lieu' => sprintf('TL%02d', $n),
+                'ma_nguoi_dang' => 'SV01',
                 'tieu_de' => "Demo $n",
                 'ngay_tao' => '2026-01-01',
                 'duong_dan_file' => 'demo.pdf',
