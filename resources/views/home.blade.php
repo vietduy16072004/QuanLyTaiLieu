@@ -115,7 +115,10 @@
                                             @auth
                                                 <!-- Ai cũng thấy: Xem & Tải -->
                                                 <button type="button" class="btn btn-sm btn-light text-primary" 
-                                                    onclick="showPreview('{{ asset($tl->duong_dan_file) }}', '{{ $tl->tieu_de }}', '{{ strtolower($duoiFile) }}')"
+                                                    data-bs-toggle="modal" data-bs-target="#previewModal"
+                                                    data-url="{{ asset($tl->duong_dan_file) }}"
+                                                    data-title="{{ $tl->tieu_de }}" data-ext="{{ strtolower($duoiFile) }}"
+                                                    data-download="{{ route('tailieu.download', $tl->ma_tai_lieu) }}"
                                                     title="Xem trước">
                                                     <i class="fas fa-eye"></i>
                                                 </button>
@@ -201,7 +204,10 @@
                                 <div class="d-flex gap-2">
                                     @auth
                                         <button class="btn btn-outline-primary btn-sm w-50" 
-                                            onclick="showPreview('{{ asset($tl->duong_dan_file) }}', '{{ $tl->tieu_de }}', '{{ strtolower($duoiFile) }}')">
+                                            data-bs-toggle="modal" data-bs-target="#previewModal"
+                                            data-url="{{ asset($tl->duong_dan_file) }}"
+                                            data-title="{{ $tl->tieu_de }}" data-ext="{{ strtolower($duoiFile) }}"
+                                            data-download="{{ route('tailieu.download', $tl->ma_tai_lieu) }}">
                                             <i class="fas fa-eye me-1"></i> Xem
                                         </button>
                                         <a href="{{ route('tailieu.download', $tl->ma_tai_lieu) }}" class="btn btn-outline-success btn-sm w-50">
@@ -253,23 +259,23 @@
     </div>
 
     <!-- MODAL PREVIEW -->
-    <div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="previewModal" aria-labelledby="previewTitle" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-sm-down"> 
             <div class="modal-content overflow-hidden">
                 <div class="modal-header bg-dark text-white py-2">
                     <h5 class="modal-title fs-6 text-truncate"><i class="fas fa-eye me-2"></i><span id="previewTitle"></span></h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body p-0 bg-light d-flex justify-content-center align-items-center position-relative" style="height: 85vh;">
-                    <iframe id="previewFrame" src="" class="w-100 h-100 border-0" style="display: none;"></iframe>
-                    <img id="previewImage" src="" class="img-fluid" style="display: none; max-height: 100%; max-width: 100%;">
+                    <iframe id="previewFrame" title="Xem trước tài liệu" class="w-100 h-100 border-0" style="display: none;"></iframe>
+                    <img id="previewImage" alt="" class="img-fluid" style="display: none; max-height: 100%; max-width: 100%;">
                     <div id="previewError" class="text-center p-3" style="display: none;">
                         <i class="fas fa-file-download fa-3x text-secondary mb-3"></i>
                         <h5 class="text-muted">Không hỗ trợ xem trước</h5>
                         <p class="mb-3">Định dạng file này không thể xem trực tiếp.</p>
-                        <button class="btn btn-primary btn-sm" onclick="downloadCurrentFile()">
+                        <a class="btn btn-primary btn-sm" id="previewDownload">
                             <i class="fas fa-download me-2"></i>Tải về máy
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -277,39 +283,45 @@
     </div>
 
     <script>
-        let currentDownloadUrl = '';
+        const preview = document.getElementById('previewModal');
+        const frame = document.getElementById('previewFrame');
+        const image = document.getElementById('previewImage');
+        const fallback = document.getElementById('previewError');
+        const download = document.getElementById('previewDownload');
 
-        function showPreview(url, title, ext) {
-            document.getElementById('previewTitle').innerText = title;
-            const frame = document.getElementById('previewFrame');
-            const img = document.getElementById('previewImage');
-            const error = document.getElementById('previewError');
-            
-            frame.style.display = 'none'; frame.src = '';
-            img.style.display = 'none'; img.src = '';
-            error.style.display = 'none';
+        function resetPreview() {
+            image.onerror = null;
+            image.removeAttribute('src');
+            frame.removeAttribute('src');
+            download.removeAttribute('href');
+            image.style.display = frame.style.display = fallback.style.display = 'none';
+        }
 
-            currentDownloadUrl = url;
-
-            if (ext === 'pdf') {
-                frame.src = url + '#view=Fit'; 
-                frame.style.display = 'block';
-            } 
-            else if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(ext)) {
-                img.src = url;
-                img.style.display = 'block';
-            } 
-            else {
-                error.style.display = 'block';
+        preview.addEventListener('hidden.bs.modal', resetPreview);
+        preview.addEventListener('show.bs.modal', event => {
+            if (!event.relatedTarget) {
+                event.preventDefault();
+                return;
             }
-            
-            var myModal = new bootstrap.Modal(document.getElementById('previewModal'));
-            myModal.show();
-        }
-
-        function downloadCurrentFile() {
-            if(currentDownloadUrl) window.location.href = currentDownloadUrl;
-        }
+            resetPreview();
+            const { url, title, ext, download: downloadUrl } = event.relatedTarget.dataset;
+            document.getElementById('previewTitle').textContent = title;
+            download.href = downloadUrl;
+            if (ext === 'pdf') {
+                frame.src = url + '#view=Fit';
+                frame.style.display = 'block';
+            } else if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(ext)) {
+                image.alt = title;
+                image.onerror = () => {
+                    image.style.display = 'none';
+                    fallback.style.display = 'block';
+                };
+                image.src = url;
+                image.style.display = 'block';
+            } else {
+                fallback.style.display = 'block';
+            }
+        });
     </script>
 
 @endsection
