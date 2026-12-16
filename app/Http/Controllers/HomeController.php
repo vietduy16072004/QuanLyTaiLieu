@@ -47,7 +47,25 @@ class HomeController extends Controller
             $query->where('ma_mon', $request->ma_mon);
         }
 
-        $dsTaiLieu = $query->browse($request->only('format', 'sort', 'from', 'to'))
+        $query->browse($request->only('format', 'sort', 'from', 'to'));
+        if ($request->input('export') === 'csv') {
+            return response()->streamDownload(function () use ($query) {
+                $out = fopen('php://output', 'wb');
+                fwrite($out, "\xEF\xBB\xBF");
+                fputcsv($out, ['Code', 'Title', 'Published', 'Format'], ',', '"', '');
+                $safe = static fn ($value) => preg_match('/^\s*[=+@-]|^[\t\r\n]/u', $value) ? "'" . $value : $value;
+                $query->without(['nguoiDang','khoa','monHoc','loaiTaiLieu'])->chunk(250, function ($rows) use ($out, $safe) {
+                    foreach ($rows as $row) {
+                        fputcsv($out, [
+                            $safe($row->ma_tai_lieu), $safe($row->tieu_de), $row->ngay_tao,
+                            $safe(pathinfo($row->duong_dan_file, PATHINFO_EXTENSION)),
+                        ], ',', '"', '');
+                    }
+                });
+                fclose($out);
+            }, 'catalog.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
+        }
+        $dsTaiLieu = $query
             ->paginate(20)
             ->appends($request->only(['tu_khoa', 'ma_loai', 'ma_khoa', 'ma_mon', 'format', 'sort', 'from', 'to', 'tag']));
 
