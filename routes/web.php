@@ -35,6 +35,9 @@ Route::get('/chi-tiet-tai-lieu/{ma_tai_lieu}', [HomeController::class, 'show'])-
 // (Sinh viên, Giảng viên, Admin đều vào được)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
+    Route::get('/collections', [\App\Http\Controllers\CollectionController::class, 'index'])->name('collections');
+    Route::post('/collections/{id?}', [\App\Http\Controllers\CollectionController::class, 'save'])->name('collections.save');
+    Route::delete('/collections/{id}', [\App\Http\Controllers\CollectionController::class, 'save'])->name('collections.delete');
     Route::post('/filters', [\App\Http\Controllers\SavedFilterController::class, 'store'])->name('filters.save');
     Route::delete('/filters/{id}', [\App\Http\Controllers\SavedFilterController::class, 'remove'])->name('filters.remove');
     

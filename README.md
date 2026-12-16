@@ -26,6 +26,8 @@ Document details suggest up to five other materials, prioritizing the same subje
 
 After running the migrations, sign in, apply a catalog search, then expand Saved filters to name it. Reusing a name updates that search. Open a saved search on any device with the same account, or remove it with the adjacent button.
 
+Create a private collection from the navigation menu. Add a document from its detail page. Rename a collection, remove individual entries or delete the collection without deleting the original documents.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.
