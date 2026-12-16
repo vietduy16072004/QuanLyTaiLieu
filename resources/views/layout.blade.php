@@ -170,6 +170,9 @@
             </div>
 
             <div class="col-md-9 col-lg-10 py-4 px-3 px-md-4">
+                @if(session('download_error'))
+                    <div role="alert" class="alert alert-warning">{{ session('download_error') }}</div>
+                @endif
                 @yield('content')
             </div>
         </div>
