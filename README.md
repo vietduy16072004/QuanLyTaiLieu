@@ -111,6 +111,8 @@ The metadata report shows missing subjects, types and descriptions with a depart
 
 Select up to 25 documents on a metadata report page to change subject, type or both. Review the old and new codes before confirming. The server checks edit access and rejects stale previews. Each modified document gets a history entry in the same transaction.
 
+Download a versioned JSON archive from Collections. It contains your collection names and document IDs, reading states and private notes. The endpoint uses the signed-in account, excludes share tokens and file contents, and requests no caching. Keep the downloaded archive private.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

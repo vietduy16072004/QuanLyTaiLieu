@@ -36,6 +36,7 @@ Route::get('/chi-tiet-tai-lieu/{ma_tai_lieu}', [HomeController::class, 'show'])-
 // (Sinh viên, Giảng viên, Admin đều vào được)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
+    Route::get('study-data.json', [\App\Http\Controllers\StudyExportController::class, 'download'])->name('study.export');
     Route::get('metadata-quality', [\App\Http\Controllers\QualityController::class, 'index'])->name('quality.index');
     Route::post('metadata-quality', [\App\Http\Controllers\QualityController::class, 'classify'])->name('quality.classify');
     Route::post('merge-types', [\App\Http\Controllers\TypeMergeController::class, 'merge'])->name('types.merge');
