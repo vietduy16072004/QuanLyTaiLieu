@@ -28,6 +28,8 @@ After running the migrations, sign in, apply a catalog search, then expand Saved
 
 Create a private collection from the navigation menu. Add a document from its detail page. Rename a collection, remove individual entries or delete the collection without deleting the original documents.
 
+Track documents independently of favorites as unread, reading or finished. Filter the reading list by status and remove entries without changing the original file.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.

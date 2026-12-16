@@ -25,6 +25,9 @@
 
                     @include('partials.citation')
                     @auth
+                        @include('partials.reading')
+                    @endauth
+                    @auth
                         @include('partials.collect')
                     @endauth
                     <h5 class="fw-bold border-bottom pb-2 mb-3">Mô tả tài liệu</h5>
