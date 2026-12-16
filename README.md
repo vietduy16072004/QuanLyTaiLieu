@@ -105,6 +105,8 @@ Run `php artisan library:audit` locally to inspect missing references and unrefe
 
 Run `php artisan migrate` before enabling document history. Owners can filter their document events by ID and administrators can inspect all events. Model creates, updates, deletions and restores record IDs, operation and time only. Earlier changes and direct SQL writes are not reconstructed.
 
+Administrators can preview affected documents (including trash) and drafts before merging duplicate types. Confirmation verifies the preview, updates references and removes the source type in one transaction. Reopen the preview if the affected set changes.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

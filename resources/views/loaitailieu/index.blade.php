@@ -1,6 +1,20 @@
 @extends('layout')
 
 @section('content')
+@if($dsLoai->count() > 1)
+<form method="post" action="{{ route('types.merge') }}" class="mb-3">
+    @csrf
+    @foreach(['source'=>'Gộp loại', 'target'=>'Vào loại'] as $field=>$label)
+        <label>{{ $label }} <select name="{{ $field }}" required>
+            <option value="">Chọn loại</option>
+            @foreach($dsLoai as $type)
+                <option value="{{ $type->ma_loai }}">{{ $type->ten_loai }} ({{ $type->ma_loai }})</option>
+            @endforeach
+        </select></label>
+    @endforeach
+    <button>Xem trước</button>
+</form>
+@endif
 <div class="d-flex justify-content-between align-items-center mb-3 mb-md-4">
     <h5 class="fw-bold text-dark m-0">
         <i class="fas fa-tags me-2 text-success"></i>Quản lý Loại tài liệu
