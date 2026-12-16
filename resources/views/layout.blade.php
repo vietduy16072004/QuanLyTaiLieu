@@ -133,6 +133,9 @@
                             <a class="nav-link" href="{{ route('feed') }}">Môn theo dõi</a>
                             <a class="nav-link" href="{{ route('inbox') }}">Thông báo</a>
                             <a class="nav-link" href="{{ route('events.index') }}">Nhật ký tài liệu</a>
+                            @if(in_array(auth()->user()->vai_tro, ['quan_tri','giang_vien']))
+                            <a class="nav-link" href="{{ route('quality.index') }}">Kiểm tra thông tin</a>
+                            @endif
                             @if(Auth::user()->vai_tro != 'quan_tri')
                                     <a href="{{ route('tailieu.ds_yeuthich') }}" class="nav-link {{ Request::is('tai-lieu/tu-yeu-thich') ? 'active' : '' }}">
                                         <i class="fas fa-heart"></i> Đã yêu thích

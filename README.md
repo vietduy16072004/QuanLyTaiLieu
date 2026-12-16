@@ -107,6 +107,8 @@ Run `php artisan migrate` before enabling document history. Owners can filter th
 
 Administrators can preview affected documents (including trash) and drafts before merging duplicate types. Confirmation verifies the preview, updates references and removes the source type in one transaction. Reopen the preview if the affected set changes.
 
+The metadata report shows missing subjects, types and descriptions with a department filter and direct edit links. Lecturers see only their own active documents. Administrators see the full active catalog. Refresh after corrections to recheck the report.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
