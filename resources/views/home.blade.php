@@ -66,6 +66,7 @@
                            placeholder="Thẻ chủ đề" aria-label="Thẻ chủ đề" value="{{ request('tag') }}">
                     @include('partials.document-filters')
                     <button type="submit" class="btn btn-sm btn-primary">Tìm kiếm</button>
+                    <button type="submit" class="btn btn-sm btn-outline-success" name="export" value="csv">Xuất CSV</button>
                     <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary">Xóa bộ lọc</a>
                 </div>
             </form>

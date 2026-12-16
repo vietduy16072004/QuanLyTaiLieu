@@ -55,6 +55,12 @@ class DocumentPaginationTest extends TestCase
         $this->assertStringContainsString('tu_khoa=Demo', $page->nextPageUrl());
         $second = $this->get($page->nextPageUrl())->assertOk()->assertSee('Trang trước');
         $this->assertSame(['TL01'], $second->viewData('dsTaiLieu')->pluck('ma_tai_lieu')->all());
+        DB::table('tai_lieu')->where('ma_tai_lieu', 'TL01')->update(['tieu_de' => '=SUM(1)']);
+        $csv = $this->get('/?export=csv&format=PDF')->assertOk()->streamedContent();
+        $this->assertSame(22, substr_count($csv, "\n"));
+        $this->assertStringContainsString("'=SUM(1)", $csv);
+        $this->assertStringNotContainsString('demo@example.test', $csv);
+        $this->assertStringNotContainsString('TL01', $this->get('/?export=csv&format=Word')->streamedContent());
         $this->get('/?tu_khoa=Missing')->assertOk()->assertDontSee('Trang sau');
     }
 }

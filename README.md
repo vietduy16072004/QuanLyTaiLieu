@@ -40,6 +40,8 @@ Follow subjects on the course feed page to see their published documents, newest
 
 Share a collection only when you want anyone with the link to see its name and published document titles. The read-only page excludes notes and draft or deleted documents. Revoke the link from Collections to stop future access. Previously copied material cannot be recalled.
 
+Select Export CSV in the catalog to download all matching pages in the selected order. The UTF-8 file includes document code, title, publication date and file extension. It excludes personal data fields and prefixes formula-like cell content for spreadsheet use.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.
