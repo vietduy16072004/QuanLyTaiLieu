@@ -60,6 +60,17 @@ class DocumentUploadTest extends TestCase
             ->assertSessionMissing('duplicate_code');
     }
 
+    public function test_download_statistics_exclude_missing_files_and_head_requests()
+    {
+        $this->post(route('tailieu.store'), $this->payload('A'));
+        $url = route('tailieu.download', 'A');
+        $this->call('HEAD', $url);
+        $this->get($url)->assertOk();
+        File::delete($this->folder . TaiLieu::findOrFail('A')->duong_dan_file);
+        $this->get($url)->assertRedirect();
+        $this->assertDatabaseHas('daily_downloads', ['day' => now()->toDateString(), 'requests' => 1]);
+    }
+
     private function payload($id)
     {
         File::ensureDirectoryExists($this->folder);

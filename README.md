@@ -93,6 +93,8 @@ The private inbox lists new uploads for followed subjects, responses to material
 
 Compare upload counts on the dashboard by choosing two inclusive dates. The comparison period immediately precedes the selected interval and spans the same number of days. Counts cover currently published documents. The year chart stays independent.
 
+The dashboard shows daily counts of accepted full-file GET requests to the document download route since this feature was enabled. Missing files, range requests, HEAD, direct public URLs and version downloads are excluded. Counts do not indicate completed transfers or unique readers.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

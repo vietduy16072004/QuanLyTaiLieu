@@ -73,7 +73,10 @@ class DashboardController extends Controller
         $current = $count($start, $until);
         $previous = $count($prior, $start);
 
+        $downloads = DB::table('daily_downloads')->whereBetween('day', [$start->toDateString(), $end->toDateString()])
+            ->orderByDesc('day')->get();
         return view('dashboard.index', compact(
+            'downloads',
             'start', 'end', 'prior', 'current', 'previous',
             'totalTaiLieu', 
             'totalNguoiDung', 
