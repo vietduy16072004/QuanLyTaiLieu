@@ -9,6 +9,13 @@
         <button class="btn btn-primary">So sánh</button>
     </form>
     <p class="mt-2 mb-0">Kỳ này: {{ $current }} · Kỳ trước ({{ $prior->format('d/m/Y') }} – {{ $start->copy()->subDay()->format('d/m/Y') }}): {{ $previous }} · Chênh lệch: {{ $current - $previous }}</p>
+    <details>
+        <summary>Yêu cầu tải tệp trong kỳ · {{ $downloads->sum('requests') }}</summary>
+        <p>Chỉ tính từ khi bật thống kê. Không xác nhận tệp đã tải xong.</p>
+        @foreach($downloads as $day)
+            <div>{{ $day->day }} · {{ $day->requests }}</div>
+        @endforeach
+    </details>
 </section>
 <div class="container-fluid px-md-4">
     <div class="d-flex justify-content-between align-items-center mb-4">

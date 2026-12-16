@@ -204,7 +204,13 @@ class TaiLieuController extends Controller
         $filePath = public_path($path);
 
         if (is_file($filePath) && is_readable($filePath)) {
-            return response()->download($filePath, $taiLieu->downloadName());
+            $download = response()->download($filePath, $taiLieu->downloadName());
+            if (request()->isMethod('get') && !request()->hasHeader('Range')) {
+                $day = now()->toDateString();
+                \DB::table('daily_downloads')->insertOrIgnore(['day' => $day, 'requests' => 0]);
+                \DB::table('daily_downloads')->where('day', $day)->increment('requests');
+            }
+            return $download;
         } else {
             return back()->with('download_error', 'Không thể tải tệp này. Vui lòng liên hệ người đăng.');
         }
