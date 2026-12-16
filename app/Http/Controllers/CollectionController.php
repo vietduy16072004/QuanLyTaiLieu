@@ -13,7 +13,31 @@ class CollectionController extends Controller
         $sets = DB::table('collections')->where('owner', $request->user()->getKey())->orderBy('name')->get();
         $items = TaiLieu::join('collection_items', 'document', '=', 'ma_tai_lieu')
             ->whereIn('collection_id', $sets->pluck('id'))->orderBy('tieu_de')->get()->groupBy('collection_id');
-        return view('collections', compact('sets', 'items'));
+        $links = DB::table('collection_links')->whereIn('collection_id', $sets->pluck('id'))->pluck('token', 'collection_id');
+        return view('collections', compact('sets', 'items', 'links'));
+    }
+
+    public function share(Request $request, $id)
+    {
+        abort_unless(DB::table('collections')->where('owner', $request->user()->getKey())->where('id', $id)->exists(), 404);
+        if ($request->boolean('revoke')) {
+            DB::table('collection_links')->where('collection_id', $id)->delete();
+        } else {
+            DB::table('collection_links')->updateOrInsert(['collection_id' => $id], ['token' => bin2hex(random_bytes(32))]);
+        }
+        return back();
+    }
+
+    public function shared($token)
+    {
+        $set = DB::table('collection_links')->join('collections', 'collection_id', '=', 'id')
+            ->where('token', $token)->select('collections.id', 'collections.name')->first();
+        abort_unless($set, 404);
+        $items = TaiLieu::join('collection_items', 'document', '=', 'ma_tai_lieu')
+            ->where('collection_id', $set->id)->orderBy('tieu_de')->get(['ma_tai_lieu','tieu_de']);
+        return response()->view('shared', compact('set','items'))
+            ->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer')
+            ->header('X-Robots-Tag', 'noindex');
     }
 
     public function save(Request $request, $id = null)

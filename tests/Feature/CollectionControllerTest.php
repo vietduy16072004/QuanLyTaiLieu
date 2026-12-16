@@ -29,6 +29,12 @@ class CollectionControllerTest extends TestCase
         $id = DB::table('collections')->value('id');
         $this->post("/collections/$id", ['document' => 'DOC']);
         $this->get('/collections')->assertOk()->assertSee('Sample');
+        $this->post("/collections/$id/share");
+        $link = route('shared', DB::table('collection_links')->value('token'));
+        $this->actingAs(NguoiDung::findOrFail('U2'))->get($link)->assertOk()->assertSee('Sample')->assertDontSee('U1');
+        $this->post("/collections/$id/share", ['revoke'=>1])->assertNotFound();
+        $this->actingAs(NguoiDung::findOrFail('U1'))->post("/collections/$id/share", ['revoke'=>1]);
+        $this->get($link)->assertNotFound();
         $this->actingAs(NguoiDung::findOrFail('U2'))->delete("/collections/$id")->assertNotFound();
         $this->get('/collections')->assertDontSee('Books');
         $this->actingAs(NguoiDung::findOrFail('U1'))->delete("/collections/$id")->assertRedirect();

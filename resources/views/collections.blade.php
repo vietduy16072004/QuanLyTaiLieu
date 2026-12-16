@@ -19,6 +19,15 @@
             <button class="btn btn-outline-danger">Xóa bộ sưu tập</button>
         </form>
     </div>
+    <form method="POST" action="{{ route('collections.share', $set->id) }}" class="my-2">
+        @csrf
+        @if(isset($links[$set->id]))
+            <input class="form-control mb-2" aria-label="Liên kết chia sẻ" readonly onclick="this.select()" value="{{ route('shared', $links[$set->id]) }}">
+            <button name="revoke" value="1" class="btn btn-outline-danger">Thu hồi liên kết</button>
+        @else
+            <button class="btn btn-outline-primary">Chia sẻ cho bất kỳ ai có liên kết</button>
+        @endif
+    </form>
     @forelse($items->get($set->id, []) as $item)
         <form class="mt-2" method="POST" action="{{ route('collections.save', $set->id) }}">
             @csrf

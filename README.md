@@ -38,6 +38,8 @@ Lecturers can assign up to ten comma-separated topic tags to their own documents
 
 Follow subjects on the course feed page to see their published documents, newest first. Unfollowing removes those entries from your feed without affecting favorites.
 
+Share a collection only when you want anyone with the link to see its name and published document titles. The read-only page excludes notes and draft or deleted documents. Revoke the link from Collections to stop future access. Previously copied material cannot be recalled.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.

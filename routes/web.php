@@ -18,6 +18,7 @@ use App\Http\Controllers\DashboardController;
 */
 
 // Trang chủ (Ai cũng vào được)
+Route::get('/reading-list/{token}', [\App\Http\Controllers\CollectionController::class, 'shared'])->name('shared');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Đăng nhập / Đăng ký
@@ -35,6 +36,7 @@ Route::get('/chi-tiet-tai-lieu/{ma_tai_lieu}', [HomeController::class, 'show'])-
 // (Sinh viên, Giảng viên, Admin đều vào được)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
+    Route::post('/collections/{id}/share', [\App\Http\Controllers\CollectionController::class, 'share'])->name('collections.share');
     Route::get('/inbox', [\App\Http\Controllers\InboxController::class, 'index'])->name('inbox');
     Route::post('/inbox/{id}', [\App\Http\Controllers\InboxController::class, 'mark'])->name('inbox.mark');
     Route::get('/feed', [\App\Http\Controllers\SubjectFeedController::class, 'index'])->name('feed');
