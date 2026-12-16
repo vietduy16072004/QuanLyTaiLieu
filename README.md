@@ -79,6 +79,8 @@ Deleted documents move to Trash under My documents. Restore an item to reuse its
 
 Direct uploads and replacements compute a SHA-256 fingerprint. After saving, a warning links to a matching indexed file owned by the uploader. Both copies are kept. Older files and drafts published without a direct upload are not indexed until replaced.
 
+Administrators can preview a UTF-8 CSV on the subjects page. Use the header `ma_mon,ten_mon`, up to 500 rows and 512 KiB. Subject codes accept letters A–Z, digits, underscores and hyphens. Invalid or duplicate rows block the whole import. Confirm the preview to insert all subjects in one transaction.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

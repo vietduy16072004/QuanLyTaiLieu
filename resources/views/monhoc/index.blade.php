@@ -10,6 +10,16 @@
     </a>
 </div>
 
+<details class="mb-3">
+    <summary>Nhập CSV (UTF-8)</summary>
+    <form method="POST" action="{{ route('subjects.import') }}" enctype="multipart/form-data">
+        @csrf
+        <p>Dòng đầu tiên: ma_mon,ten_mon · Tối đa 500 môn, 512 KiB.</p>
+        <input type="file" required accept=".csv" aria-label="Tệp môn học" name="csv">
+        <button class="btn btn-primary">Xem trước</button>
+    </form>
+</details>
+@error('csv')<p role="alert">{{ $message }}</p>@enderror
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show py-2 small mb-3 shadow-sm border-0 border-start border-success border-3">
         <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
