@@ -1,7 +1,11 @@
 @extends('layout')
 @section('content')
 <h3>Bộ sưu tập</h3>
-<p><a href="{{ route('study.export') }}">Tải dữ liệu học tập (JSON)</a> · Bao gồm ghi chú cá nhân. Hãy giữ tệp riêng tư.</p>
+<div class="mb-3">
+    <a class="btn btn-outline-primary" href="{{ route('study.export', ['mode' => 'without-notes']) }}">Tải JSON không kèm ghi chú</a>
+    <a class="btn btn-link" href="{{ route('study.export') }}">Tải JSON đầy đủ (có ghi chú cá nhân)</a>
+    <p class="text-muted small mt-1">Cả hai tệp đều chứa bộ sưu tập và trạng thái đọc của bạn. Hãy giữ tệp riêng tư.</p>
+</div>
 <form class="d-flex gap-2 mb-3" action="{{ route('collections.save') }}" method="POST">
     @csrf
     <input class="form-control" name="name" maxlength="80" required placeholder="Tên bộ sưu tập" aria-label="Tên bộ sưu tập">

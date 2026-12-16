@@ -12,8 +12,9 @@ class StudyExportTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_account_isolation()
+    protected function setUp(): void
     {
+        parent::setUp();
         foreach (['U1','U2'] as $user) {
             DB::table('nguoi_dung')->insert([
                 'ma_nguoi_dung' => $user, 'ho_ten' => $user, 'vai_tro' => 'sinh_vien',
@@ -31,9 +32,31 @@ class StudyExportTest extends TestCase
             DB::table('notes')->insert(['owner'=>$id,'document'=>'DOC','note'=>$name]);
             DB::table('reading')->insert(['owner'=>$id,'document'=>'DOC','status'=>'reading']);
         }
+    }
+
+    public function test_account_isolation()
+    {
         $this->get('/study-data.json?owner=U2')->assertOk()
             ->assertHeader('Content-Disposition','attachment; filename="study-data.json"')
             ->assertExactJson(['version'=>1, 'collections'=>[['name'=>'Mine','documents'=>['DOC']]],
                 'notes'=>[['document'=>'DOC','note'=>'Mine']], 'reading'=>[['document'=>'DOC','status'=>'reading']]]);
+    }
+
+    public function test_export_without_notes_preserves_reading_data()
+    {
+        $this->get('/study-data.json?mode=without-notes')->assertOk()
+            ->assertHeader('Content-Disposition', 'attachment; filename="study-data-without-notes.json"')
+            ->assertExactJson([
+                'version'=>1,
+                'collections'=>[['name'=>'Mine', 'documents'=>['DOC']]],
+                'reading'=>[['document'=>'DOC', 'status'=>'reading']],
+                'notes'=>[],
+            ]);
+        $this->assertDatabaseHas('notes', ['owner'=>'U1', 'note'=>'Mine']);
+    }
+
+    public function test_unknown_mode_does_not_download_private_notes()
+    {
+        $this->getJson('/study-data.json?mode=typo')->assertStatus(422)->assertJsonValidationErrors('mode');
     }
 }
