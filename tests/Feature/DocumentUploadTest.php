@@ -36,6 +36,16 @@ class DocumentUploadTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_new_and_replacement_uploads_include_preflight_and_enforce_size()
+    {
+        $this->get(route('tailieu.create'))->assertOk()->assertSee('id="file-check"', false);
+        $this->post(route('tailieu.store'), $this->payload('A'))->assertRedirect();
+        $this->get(route('tailieu.edit', 'A'))->assertOk()->assertSee('id="file-check"', false);
+        $this->post(route('tailieu.update', 'A'), [
+            'tieu_de' => 'Example', 'file_upload' => UploadedFile::fake()->create('big.pdf', 10241, 'application/pdf'),
+        ])->assertSessionHasErrors('file_upload');
+    }
+
     private function payload($id)
     {
         File::ensureDirectoryExists($this->folder);

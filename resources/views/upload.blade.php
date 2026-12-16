@@ -89,6 +89,7 @@
                             <label class="form-label fw-bold small text-secondary">File đính kèm <span class="text-danger">*</span></label>
                             <div class="input-group input-group-sm">
                                 <input type="file" name="file_upload" class="form-control" id="inputGroupFile02" required>
+                                @include('partials.file-check')
                                 <label class="input-group-text" for="inputGroupFile02"><i class="fas fa-paperclip"></i></label>
                             </div>
                             <div class="form-text small">Hỗ trợ: PDF, Word, Excel, Ảnh... (Tối đa 10MB)</div>

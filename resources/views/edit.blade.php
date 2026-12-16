@@ -111,6 +111,7 @@
                             </div>
                             <div class="input-group input-group-sm">
                                 <input type="file" name="file_upload" class="form-control">
+                                @include('partials.file-check')
                                 <label class="input-group-text"><i class="fas fa-upload"></i></label>
                             </div>
                             <div class="form-text text-danger fst-italic small">* Chỉ chọn file mới nếu muốn thay thế file cũ.</div>
