@@ -32,6 +32,8 @@ Track documents independently of favorites as unread, reading or finished. Filte
 
 Write a private note on the document page. Edit or delete it there or open Notes to review your own entries. Notes are not part of shared collections.
 
+Reading history is off by default. Opt in from the history page to keep the last 30 distinct documents. Clear the list at any time. Turning history off also erases the list.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.

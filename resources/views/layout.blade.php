@@ -127,6 +127,7 @@
                                 <a class="nav-link" href="{{ route('collections') }}">Bộ sưu tập</a>
                             <a class="nav-link" href="{{ route('reading') }}">Danh sách đọc</a>
                             <a class="nav-link" href="{{ route('notes') }}">Ghi chú riêng</a>
+                            <a class="nav-link" href="{{ route('history') }}">Lịch sử đọc</a>
                             @if(Auth::user()->vai_tro != 'quan_tri')
                                     <a href="{{ route('tailieu.ds_yeuthich') }}" class="nav-link {{ Request::is('tai-lieu/tu-yeu-thich') ? 'active' : '' }}">
                                         <i class="fas fa-heart"></i> Đã yêu thích
