@@ -30,6 +30,9 @@ class DocumentPaginationTest extends TestCase
         DB::table('tai_lieu')->where('ma_tai_lieu', 'TL02')->update([
             'ngay_tao' => '2025-03-01', 'duong_dan_file' => 'demo.PDF',
         ]);
+        $range = $this->get('/?from=2025-03-01&to=2025-03-01')->assertOk()->viewData('dsTaiLieu');
+        $this->assertSame(['TL02'], $range->pluck('ma_tai_lieu')->all());
+        $this->get('/?from=2025-02-30')->assertSessionHasErrors('from');
         $oldest = $this->get('/?format=PDF&sort=oldest')->assertOk()->viewData('dsTaiLieu');
         $this->assertSame('TL02', $oldest->first()->ma_tai_lieu);
         $this->assertSame(21, $oldest->total());

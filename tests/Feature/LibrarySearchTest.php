@@ -34,6 +34,10 @@ class LibrarySearchTest extends TestCase
         $this->actingAs(NguoiDung::findOrFail('GV01'));
         foreach (['tailieu.quanly', 'tailieu.ds_yeuthich'] as $route) {
             $url = route($route);
+            $range = $this->get($url . '?from=2026-01-02&to=2026-01-01')->assertOk()->viewData('dsTaiLieu');
+            $this->assertSame(21, $range->total());
+            $this->assertStringContainsString('from=2026-01-02', $range->nextPageUrl());
+            $this->assertSame(0, $this->get($url . '?to=2025-12-31')->viewData('dsTaiLieu')->total());
             $filtered = $this->get($url . '?format=Word&sort=title')->assertOk()->viewData('dsTaiLieu');
             $this->assertSame(21, $filtered->total());
             $this->assertSame('TL01', $filtered->first()->ma_tai_lieu);
