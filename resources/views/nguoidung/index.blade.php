@@ -8,6 +8,25 @@
     </a>
 </div>
 
+<form method="GET" class="d-flex flex-wrap gap-2 mb-3">
+    <input name="q" type="search" class="form-control w-auto" placeholder="Mã hoặc họ tên" aria-label="Mã hoặc họ tên" value="{{ request('q') }}">
+    <select class="form-select w-auto" name="role" aria-label="Vai trò">
+        <option value="">Mọi vai trò</option>
+        @foreach(['quan_tri'=>'Quản trị','giang_vien'=>'Giảng viên','sinh_vien'=>'Sinh viên'] as $id => $name)
+            <option value="{{ $id }}" {{ request('role') === $id ? 'selected' : '' }}>{{ $name }}</option>
+        @endforeach
+    </select>
+    <select class="form-select w-auto" name="department" aria-label="Khoa">
+        <option value="">Mọi khoa</option>
+        @foreach($departments as $department)
+            <option value="{{ $department->ma_khoa }}" {{ request('department') === $department->ma_khoa ? 'selected' : '' }}>{{ $department->ten_khoa }}</option>
+        @endforeach
+    </select>
+    <button class="btn btn-primary">Tìm kiếm</button>
+    <a class="btn btn-light" href="{{ route('nguoidung.index') }}">Xóa bộ lọc</a>
+</form>
+<p role="status">{{ $dsNguoiDung->total() }} người dùng</p>
+
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show py-2 small mb-3">
         <i class="fas fa-check me-2"></i> {{ session('success') }}
@@ -272,4 +291,5 @@
         });
     });
 </script>
+{{ $dsNguoiDung->links('pagination::bootstrap-4') }}
 @endsection

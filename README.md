@@ -57,6 +57,8 @@ Lecturers and administrators can upload PDF, DOC, DOCX, PPT, PPTX, ZIP, RAR, JPG
 
 Choose a file on the upload or edit form to see its name and size. Supported images and PDFs preview locally. Files larger than 10 MiB are blocked both in the form and by the server.
 
+Administrators can filter users by partial ID or name, department and role. Each page contains up to 20 accounts and excludes the current administrator.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
