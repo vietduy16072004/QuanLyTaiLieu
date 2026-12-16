@@ -116,10 +116,10 @@ class TaiLieuController extends Controller
         $path = ltrim($taiLieu->duong_dan_file, '/');
         $filePath = public_path($path);
 
-        if (file_exists($filePath)) {
-            return response()->download($filePath, $taiLieu->tieu_de . '.' . pathinfo($filePath, PATHINFO_EXTENSION));
+        if (is_file($filePath) && is_readable($filePath)) {
+            return response()->download($filePath, $taiLieu->downloadName());
         } else {
-            return back()->with('error', 'File không tồn tại trên hệ thống!');
+            return back()->with('download_error', 'Không thể tải tệp này. Vui lòng liên hệ người đăng.');
         }
     }
 
