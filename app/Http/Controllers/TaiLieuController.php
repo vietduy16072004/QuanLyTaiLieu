@@ -168,28 +168,41 @@ class TaiLieuController extends Controller
         return redirect()->back()->with('success', 'Đã cập nhật danh sách yêu thích!');
     }
 
-    // 8. Danh sách yêu thích
-    public function danhSachYeuThich()
+    public function danhSachYeuThich(Request $request)
     {
-        $dsTaiLieu = Auth::user()->taiLieuYeuThich()
-                                 ->with(['nguoiDang', 'loaiTaiLieu', 'khoa', 'monHoc'])
-                                 ->orderBy('yeu_thich.ngay_them', 'desc')
-                                 ->get();
+        $query = $request->user()->taiLieuYeuThich()
+            ->with(['nguoiDang', 'loaiTaiLieu', 'khoa', 'monHoc'])
+            ->orderByDesc('yeu_thich.ngay_them');
 
-        $daThich = $dsTaiLieu->pluck('ma_tai_lieu')->toArray();
-
-        return view('yeuthich', compact('dsTaiLieu', 'daThich'));
+        return $this->libraryPage($request, $query, 'yeuthich');
     }
 
-    // 9. Quản lý tài liệu cá nhân
-    public function quanLyTaiLieu()
+    public function quanLyTaiLieu(Request $request)
     {
-        $user = Auth::user();
-        $dsTaiLieu = TaiLieu::where('ma_nguoi_dang', $user->ma_nguoi_dung)
-                            ->with(['loaiTaiLieu', 'khoa', 'monHoc'])
-                            ->orderBy('ngay_tao', 'desc')
-                            ->get();
+        $query = TaiLieu::where('ma_nguoi_dang', $request->user()->ma_nguoi_dung)
+            ->with(['loaiTaiLieu', 'khoa', 'monHoc'])
+            ->orderByDesc('ngay_tao');
 
-        return view('tailieu.quanly', compact('dsTaiLieu'));
+        return $this->libraryPage($request, $query, 'tailieu.quanly');
+    }
+
+    private function libraryPage(Request $request, $query, string $view)
+    {
+        $request->validate(['tu_khoa' => 'nullable|string|max:255']);
+        if ($request->filled('tu_khoa')) {
+            $term = $request->input('tu_khoa');
+            $query->where(function ($match) use ($term) {
+                $match->where('tai_lieu.tieu_de', 'like', '%' . $term . '%')
+                    ->orWhere('tai_lieu.ma_tai_lieu', $term);
+            });
+        }
+
+        $dsTaiLieu = $query->orderByDesc('tai_lieu.ma_tai_lieu')
+            ->paginate(20)->appends($request->only('tu_khoa'));
+        if ($dsTaiLieu->currentPage() > $dsTaiLieu->lastPage()) {
+            return redirect($dsTaiLieu->url($dsTaiLieu->lastPage()));
+        }
+
+        return view($view, compact('dsTaiLieu'));
     }
 }
