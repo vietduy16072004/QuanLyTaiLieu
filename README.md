@@ -75,6 +75,8 @@ Save a draft from the upload form. Reopen it from the same page and review the c
 
 Replacing an existing file archives the previous bytes on the private local disk. Owners and administrators can download earlier versions from the edit page. Metadata-only edits do not create copies. Back up both public uploads and private storage.
 
+Deleted documents move to Trash under My documents. Restore an item to reuse its original document code and library links. File copies stay on the private local disk until restored. A legacy file referenced by another published document stays public. There is no automatic purge.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

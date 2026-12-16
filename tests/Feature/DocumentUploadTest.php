@@ -75,7 +75,11 @@ class DocumentUploadTest extends TestCase
         $this->assertSame("%PDF-1.4\n%%EOF", \Storage::disk('local')->get($version->path));
         $this->get(route('versions.download', $version->id))->assertOk();
         $this->assertFileExists($this->folder . $first);
-        $this->delete(route('tailieu.destroy', 'C'))->assertRedirect(route('tailieu.quanly'));
+        $this->delete(route('tailieu.destroy', 'C'))->assertRedirect();
+        $this->get(route('tailieu.download', 'C'))->assertNotFound();
+        $this->get(route('tailieu.quanly'))->assertOk()->assertSee('Khôi phục');
+        $this->post(route('trash.restore', 'C'))->assertRedirect();
+        $this->get(route('tailieu.download', 'C'))->assertOk();
         $this->assertFileDoesNotExist($this->folder . $first);
         $this->assertFileExists($this->folder . TaiLieu::findOrFail('A')->duong_dan_file);
     }

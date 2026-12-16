@@ -14,6 +14,18 @@
         </a>
     </div>
 
+    <details class="mb-3">
+        <summary>Thùng rác</summary>
+        @forelse(\App\Models\TaiLieu::onlyTrashed()->where('ma_nguoi_dang', auth()->id())->latest('deleted_at')->get() as $deleted)
+            <form method="POST" class="py-1" action="{{ route('trash.restore', $deleted->ma_tai_lieu) }}">
+                @csrf
+                {{ $deleted->tieu_de }}
+                <button class="btn btn-sm btn-outline-primary">Khôi phục</button>
+            </form>
+        @empty
+            <p>Thùng rác trống.</p>
+        @endforelse
+    </details>
     @include('partials.library-search')
 
     @if(session('success'))
@@ -72,7 +84,7 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-outline-danger rounded-circle" 
-                                                        onclick="return confirm('Bạn có chắc muốn xóa vĩnh viễn tài liệu này?');" 
+                                                        onclick="return confirm('Bạn có chắc muốn chuyển tài liệu này vào thùng rác?');"
                                                         title="Xóa">
                                                     <i class="fas fa-trash-alt"></i>
                                                 </button>
@@ -143,7 +155,7 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-outline-danger rounded-circle" 
-                                                        onclick="return confirm('Bạn có chắc muốn xóa vĩnh viễn tài liệu này?');" 
+                                                        onclick="return confirm('Bạn có chắc muốn chuyển tài liệu này vào thùng rác?');"
                                                         title="Xóa">
                                                     <i class="fas fa-trash-alt"></i>
                                                 </button>
@@ -215,7 +227,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-outline-danger rounded-circle" 
-                                                onclick="return confirm('Bạn có chắc muốn xóa vĩnh viễn tài liệu này?');" 
+                                                onclick="return confirm('Bạn có chắc muốn chuyển tài liệu này vào thùng rác?');"
                                                 title="Xóa">
                                             <i class="fas fa-trash-alt"></i>
                                         </button>
