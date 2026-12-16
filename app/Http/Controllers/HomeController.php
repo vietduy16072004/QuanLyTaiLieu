@@ -87,6 +87,9 @@ class HomeController extends Controller
                     ->where('ma_tai_lieu', $id)
                     ->firstOrFail();
 
+        if (!request()->isMethod('head')) {
+            ReadingHistoryController::record(Auth::user(), $id);
+        }
         // Kiểm tra đã thích hay chưa (nếu đã đăng nhập)
         $daThich = false;
         if (Auth::check()) {
