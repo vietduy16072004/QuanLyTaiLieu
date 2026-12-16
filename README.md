@@ -77,6 +77,8 @@ Replacing an existing file archives the previous bytes on the private local disk
 
 Deleted documents move to Trash under My documents. Restore an item to reuse its original document code and library links. File copies stay on the private local disk until restored. A legacy file referenced by another published document stays public. There is no automatic purge.
 
+Direct uploads and replacements compute a SHA-256 fingerprint. After saving, a warning links to a matching indexed file owned by the uploader. Both copies are kept. Older files and drafts published without a direct upload are not indexed until replaced.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

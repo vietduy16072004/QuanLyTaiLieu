@@ -28,6 +28,13 @@
     </details>
     @include('partials.library-search')
 
+    @if(session()->has('duplicate_code'))
+        <div class="alert alert-warning" role="status">
+            Tệp vừa lưu trùng nội dung với
+            <a href="{{ route('tailieu.detail', session('duplicate_code')) }}">{{ session('duplicate_code') }}</a>.
+            Cả hai tài liệu được giữ lại.
+        </div>
+    @endif
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show mb-3 small">
             <i class="fas fa-check-circle me-2"></i> {{ session('success') }}

@@ -127,6 +127,7 @@ class TaiLieuController extends Controller
         $previous = $document->duong_dan_file;
         $file = $request->file('file_upload');
         if ($file) {
+            $document->sha256 = hash_file('sha256', $file->getRealPath());
             $name = $file->hashName();
             $file->move(public_path('uploads'), $name);
             $document->duong_dan_file = '/uploads/' . $name;
@@ -168,6 +169,14 @@ class TaiLieuController extends Controller
             throw $error;
         }
 
+        if ($file && $document->ma_nguoi_dang === Auth::id()) {
+            $same = TaiLieu::where('ma_nguoi_dang', Auth::id())
+                ->where('ma_tai_lieu', '<>', $document->getKey())
+                ->where('sha256', $document->sha256)->value('ma_tai_lieu');
+            if ($same !== null) {
+                $request->session()->flash('duplicate_code', $same);
+            }
+        }
         if ($file && $previous) {
             $this->removeUnusedUpload($previous);
         }
