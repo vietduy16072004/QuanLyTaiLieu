@@ -25,6 +25,17 @@ class TaiLieu extends Model
 
     protected static function booted()
     {
+        foreach (['created', 'updated', 'deleted', 'restored'] as $event) {
+            static::$event(function ($item) use ($event) {
+                if ($event === 'updated' && $item->wasChanged('deleted_at')) {
+                    return;
+                }
+                \DB::table('document_events')->insert([
+                    'document' => $item->getKey(), 'owner' => $item->ma_nguoi_dang,
+                    'actor' => auth()->id(), 'action' => $event,
+                ]);
+            });
+        }
         static::created(function ($item) {
             if (!$item->ma_mon) {
                 return;

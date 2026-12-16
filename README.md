@@ -103,6 +103,8 @@ Run `php artisan library:usage` to measure current, archived, draft and trashed 
 
 Run `php artisan library:audit` locally to inspect missing references and unreferenced files in the managed upload, draft, version and trash directories. This read-only command checks the top level of each directory, skips symlinks, and returns exit code 1 for findings. Review paths privately before taking action.
 
+Run `php artisan migrate` before enabling document history. Owners can filter their document events by ID and administrators can inspect all events. Model creates, updates, deletions and restores record IDs, operation and time only. Earlier changes and direct SQL writes are not reconstructed.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
