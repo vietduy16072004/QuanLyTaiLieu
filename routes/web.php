@@ -35,6 +35,8 @@ Route::get('/chi-tiet-tai-lieu/{ma_tai_lieu}', [HomeController::class, 'show'])-
 // (Sinh viên, Giảng viên, Admin đều vào được)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
+    Route::post('/filters', [\App\Http\Controllers\SavedFilterController::class, 'store'])->name('filters.save');
+    Route::delete('/filters/{id}', [\App\Http\Controllers\SavedFilterController::class, 'remove'])->name('filters.remove');
     
     // Tải tài liệu (Sinh viên cần tải tài liệu nên để ở đây)
     Route::get('/tai-lieu/tai-ve/{id}', [TaiLieuController::class, 'download'])->name('tailieu.download');
