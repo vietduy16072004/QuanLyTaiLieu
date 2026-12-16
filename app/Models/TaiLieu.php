@@ -21,6 +21,35 @@ class TaiLieu extends Model
         'ma_nguoi_dang', 'ma_khoa', 'ma_loai', 'ma_mon'
     ];
 
+    public const FILE_GROUPS = [
+        'PDF' => ['pdf'],
+        'Word' => ['doc', 'docx'],
+        'PowerPoint' => ['ppt', 'pptx'],
+        'Ảnh' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'],
+        'Nén' => ['zip', 'rar'],
+    ];
+
+    public function scopeBrowse($query, array $filters, string $dateColumn = 'tai_lieu.ngay_tao')
+    {
+        $group = $filters['format'] ?? null;
+        if (is_string($group) && isset(self::FILE_GROUPS[$group])) {
+            $query->where(function ($match) use ($group) {
+                foreach (self::FILE_GROUPS[$group] as $extension) {
+                    $match->orWhereRaw('LOWER(tai_lieu.duong_dan_file) LIKE ?', ['%.' . $extension]);
+                }
+            });
+        }
+
+        $order = $filters['sort'] ?? null;
+        if ($order === 'title') {
+            $query->orderBy('tai_lieu.tieu_de');
+        } else {
+            $query->orderBy($dateColumn, $order === 'oldest' ? 'asc' : 'desc');
+        }
+
+        return $query->orderByDesc('tai_lieu.ma_tai_lieu');
+    }
+
     public function downloadName(): string
     {
         $extension = pathinfo($this->duong_dan_file, PATHINFO_EXTENSION);

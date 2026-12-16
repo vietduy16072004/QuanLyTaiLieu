@@ -86,7 +86,7 @@
                                     <td colspan="7" class="text-center py-5">
                                         <div class="text-muted">
                                             <i class="fas fa-cloud-upload-alt fa-3x mb-3 opacity-25"></i>
-                                            <p>{{ request()->filled('tu_khoa') ? 'Không tìm thấy tài liệu phù hợp.' : 'Bạn chưa đăng tài liệu nào.' }}</p>
+                                            <p>{{ (request()->filled('tu_khoa') || request()->filled('format')) ? 'Không tìm thấy tài liệu phù hợp.' : 'Bạn chưa đăng tài liệu nào.' }}</p>
                                             <a href="{{ route('tailieu.create') }}" class="btn btn-primary btn-sm mt-2">Đăng bài ngay</a>
                                         </div>
                                     </td>
@@ -157,7 +157,7 @@
                                     <td colspan="5" class="text-center py-5">
                                         <div class="text-muted">
                                             <i class="fas fa-cloud-upload-alt fa-3x mb-3 opacity-25"></i>
-                                            <p>{{ request()->filled('tu_khoa') ? 'Không tìm thấy tài liệu phù hợp.' : 'Bạn chưa đăng tài liệu nào.' }}</p>
+                                            <p>{{ (request()->filled('tu_khoa') || request()->filled('format')) ? 'Không tìm thấy tài liệu phù hợp.' : 'Bạn chưa đăng tài liệu nào.' }}</p>
                                             <a href="{{ route('tailieu.create') }}" class="btn btn-primary btn-sm mt-2">Đăng bài ngay</a>
                                         </div>
                                     </td>
@@ -228,7 +228,7 @@
                 @else
                     <div class="text-center py-5 px-3 text-muted">
                         <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-secondary opacity-25"></i>
-                        <p class="mb-3">{{ request()->filled('tu_khoa') ? 'Không tìm thấy tài liệu phù hợp.' : 'Bạn chưa đăng tài liệu nào.' }}</p>
+                        <p class="mb-3">{{ (request()->filled('tu_khoa') || request()->filled('format')) ? 'Không tìm thấy tài liệu phù hợp.' : 'Bạn chưa đăng tài liệu nào.' }}</p>
                         <a href="{{ route('tailieu.create') }}" class="btn btn-primary btn-sm">Đăng bài ngay</a>
                     </div>
                 @endif

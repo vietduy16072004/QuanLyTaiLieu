@@ -60,7 +60,9 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-12 d-flex gap-2 justify-content-end">
+                <div class="col-12 d-flex flex-wrap align-items-center gap-2 justify-content-end">
+                    <span class="me-auto small text-muted" role="status">{{ $dsTaiLieu->total() }} tài liệu</span>
+                    @include('partials.document-filters')
                     <button type="submit" class="btn btn-sm btn-primary">Tìm kiếm</button>
                     <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary">Xóa bộ lọc</a>
                 </div>

@@ -171,22 +171,20 @@ class TaiLieuController extends Controller
     public function danhSachYeuThich(Request $request)
     {
         $query = $request->user()->taiLieuYeuThich()
-            ->with(['nguoiDang', 'loaiTaiLieu', 'khoa', 'monHoc'])
-            ->orderByDesc('yeu_thich.ngay_them');
+            ->with(['nguoiDang', 'loaiTaiLieu', 'khoa', 'monHoc']);
 
-        return $this->libraryPage($request, $query, 'yeuthich');
+        return $this->libraryPage($request, $query, 'yeuthich', 'yeu_thich.ngay_them');
     }
 
     public function quanLyTaiLieu(Request $request)
     {
         $query = TaiLieu::where('ma_nguoi_dang', $request->user()->ma_nguoi_dung)
-            ->with(['loaiTaiLieu', 'khoa', 'monHoc'])
-            ->orderByDesc('ngay_tao');
+            ->with(['loaiTaiLieu', 'khoa', 'monHoc']);
 
         return $this->libraryPage($request, $query, 'tailieu.quanly');
     }
 
-    private function libraryPage(Request $request, $query, string $view)
+    private function libraryPage(Request $request, $query, string $view, string $dateColumn = 'tai_lieu.ngay_tao')
     {
         $request->validate(['tu_khoa' => 'nullable|string|max:255']);
         if ($request->filled('tu_khoa')) {
@@ -197,8 +195,8 @@ class TaiLieuController extends Controller
             });
         }
 
-        $dsTaiLieu = $query->orderByDesc('tai_lieu.ma_tai_lieu')
-            ->paginate(20)->appends($request->only('tu_khoa'));
+        $dsTaiLieu = $query->browse($request->only('format', 'sort'), $dateColumn)
+            ->paginate(20)->appends($request->only('tu_khoa', 'format', 'sort'));
         if ($dsTaiLieu->currentPage() > $dsTaiLieu->lastPage()) {
             return redirect($dsTaiLieu->url($dsTaiLieu->lastPage()));
         }
