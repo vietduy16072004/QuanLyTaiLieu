@@ -20,6 +20,8 @@ Use the eye icon to preview PDFs and images. Download other formats to open them
 
 Set either date field or both to narrow the results. The range includes the entire end date. If the dates are reversed, the earlier one is used as the start. Favorites use the date you saved the document.
 
+On a document detail page, copy its permanent link or a citation containing the uploader, date, title and URL. If clipboard access is unavailable, copy the highlighted text manually.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.
