@@ -23,6 +23,19 @@
                         </span>
                     </div>
 
+                    <div class="mb-3">
+                        @foreach($tags as $tag)
+                            <a class="badge bg-primary" href="{{ route('home', ['tag' => $tag]) }}">#{{ $tag }}</a>
+                        @endforeach
+                        @if(auth()->check() && (auth()->user()->vai_tro === 'quan_tri' ||
+                            (auth()->user()->vai_tro === 'giang_vien' && auth()->id() === $taiLieu->ma_nguoi_dang)))
+                            <form class="d-flex gap-2 mt-2" method="POST" action="{{ route('tags.save', $taiLieu->ma_tai_lieu) }}">
+                                @csrf
+                                <input class="form-control" name="tags" aria-label="Thẻ chủ đề" value="{{ $tags->implode(', ') }}" placeholder="Tối đa 10 thẻ, cách nhau bằng dấu phẩy">
+                                <button class="btn btn-secondary text-nowrap">Lưu thẻ</button>
+                            </form>
+                        @endif
+                    </div>
                     @include('partials.citation')
                     @auth
                         @include('partials.notes')

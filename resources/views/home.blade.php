@@ -62,6 +62,8 @@
                 </div>
                 <div class="col-12 d-flex flex-wrap align-items-center gap-2 justify-content-end">
                     <span class="me-auto small text-muted" role="status">{{ $dsTaiLieu->total() }} tài liệu</span>
+                    <input type="search" class="form-control form-control-sm w-auto" name="tag" maxlength="60"
+                           placeholder="Thẻ chủ đề" aria-label="Thẻ chủ đề" value="{{ request('tag') }}">
                     @include('partials.document-filters')
                     <button type="submit" class="btn btn-sm btn-primary">Tìm kiếm</button>
                     <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary">Xóa bộ lọc</a>
