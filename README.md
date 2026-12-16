@@ -30,6 +30,8 @@ Create a private collection from the navigation menu. Add a document from its de
 
 Track documents independently of favorites as unread, reading or finished. Filter the reading list by status and remove entries without changing the original file.
 
+Write a private note on the document page. Edit or delete it there or open Notes to review your own entries. Notes are not part of shared collections.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.

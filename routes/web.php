@@ -35,6 +35,8 @@ Route::get('/chi-tiet-tai-lieu/{ma_tai_lieu}', [HomeController::class, 'show'])-
 // (Sinh viên, Giảng viên, Admin đều vào được)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
+    Route::get('/notes', [\App\Http\Controllers\PrivateNoteController::class, 'index'])->name('notes');
+    Route::post('/notes/{id}', [\App\Http\Controllers\PrivateNoteController::class, 'save'])->name('notes.save');
     Route::get('/reading', [\App\Http\Controllers\ReadingController::class, 'index'])->name('reading');
     Route::post('/reading/{id}', [\App\Http\Controllers\ReadingController::class, 'save'])->name('reading.save');
     Route::get('/collections', [\App\Http\Controllers\CollectionController::class, 'index'])->name('collections');

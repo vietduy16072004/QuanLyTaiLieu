@@ -25,6 +25,9 @@
 
                     @include('partials.citation')
                     @auth
+                        @include('partials.notes')
+                    @endauth
+                    @auth
                         @include('partials.reading')
                     @endauth
                     @auth
