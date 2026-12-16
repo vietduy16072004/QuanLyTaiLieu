@@ -73,6 +73,8 @@ Administrators can filter users by partial ID or name, department and role. Each
 
 Save a draft from the upload form. Reopen it from the same page and review the code, title and description before publishing. Draft files stay on the private local disk under storage/app/drafts. Keep this path outside the web root. Only published files are copied into public/uploads.
 
+Replacing an existing file archives the previous bytes on the private local disk. Owners and administrators can download earlier versions from the edit page. Metadata-only edits do not create copies. Back up both public uploads and private storage.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

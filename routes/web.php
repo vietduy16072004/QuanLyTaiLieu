@@ -72,6 +72,7 @@ Route::middleware(['auth'])->group(function () {
 // (Chỉ Giảng viên và Admin mới vào được. Sinh viên vào sẽ bị chặn)
 // ==========================================
 Route::middleware(['auth', 'quan_ly'])->group(function () {
+    Route::get('/versions/{id}', [TaiLieuController::class, 'version'])->name('versions.download');
 
     // --- Chức năng Thêm mới ---
     // Hiển thị form upload

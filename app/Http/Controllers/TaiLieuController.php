@@ -71,9 +71,27 @@ class TaiLieuController extends Controller
     }
 
     // 3. Hiển thị form Sửa tài liệu
+    private function editable($id)
+    {
+        $item = TaiLieu::findOrFail($id);
+        abort_unless(Auth::user()->vai_tro === 'quan_tri' || $item->ma_nguoi_dang === Auth::id(), 403);
+        return $item;
+    }
+
+    public function version($id)
+    {
+        $version = \DB::table('document_versions')->find($id);
+        abort_unless($version, 404);
+        $item = $this->editable($version->document);
+        $item->duong_dan_file = $version->path;
+        $disk = \Storage::disk('local');
+        abort_unless($disk->exists($version->path), 404);
+        return $disk->download($version->path, $item->downloadName());
+    }
+
     public function edit($id)
     {
-        $taiLieu = TaiLieu::findOrFail($id);
+        $taiLieu = $this->editable($id);
         $dsLoai = LoaiTaiLieu::all();
         $dsKhoa = Khoa::all();
         $dsMonHoc = MonHoc::all(); // <--- Dòng này cần import model MonHoc ở trên
@@ -83,7 +101,7 @@ class TaiLieuController extends Controller
     // 4. Xử lý Cập nhật tài liệu
     public function update(Request $request, $id)
     {
-        $taiLieu = TaiLieu::findOrFail($id);
+        $taiLieu = $this->editable($id);
 
         $request->validate([
             'tieu_de' => 'required',
@@ -114,11 +132,36 @@ class TaiLieuController extends Controller
             $document->duong_dan_file = '/uploads/' . $name;
         }
 
+        $archive = null;
         try {
-            if (!$document->save()) {
-                throw new \RuntimeException('Không thể lưu tài liệu.');
-            }
+            \DB::transaction(function () use ($document, $previous, $file, &$archive) {
+                if ($document->exists) {
+                    $current = TaiLieu::lockForUpdate()->findOrFail($document->getKey());
+                    abort_if($current->duong_dan_file !== $previous, 409);
+                }
+                if ($file && $previous) {
+                    $source = public_path(ltrim($previous, '/'));
+                    if (is_file($source)) {
+                        $archive = 'versions/' . \Str::random(40) . '.' . pathinfo($source, PATHINFO_EXTENSION);
+                        $stream = fopen($source, 'rb');
+                        try {
+                            abort_unless(\Storage::disk('local')->put($archive, $stream), 500);
+                        } finally {
+                            if (is_resource($stream)) {
+                                fclose($stream);
+                            }
+                        }
+                        \DB::table('document_versions')->insert(['document' => $document->getKey(), 'path' => $archive]);
+                    }
+                }
+                if (!$document->save()) {
+                    throw new \RuntimeException('Không thể lưu tài liệu.');
+                }
+            });
         } catch (\Throwable $error) {
+            if ($archive) {
+                \Storage::disk('local')->delete($archive);
+            }
             if ($file) {
                 File::delete(public_path('uploads/' . $name));
             }
@@ -161,7 +204,7 @@ class TaiLieuController extends Controller
     // 6. Xử lý Xóa
     public function destroy($id)
     {
-        $taiLieu = TaiLieu::findOrFail($id);
+        $taiLieu = $this->editable($id);
         if ($taiLieu->delete()) {
             $this->removeUnusedUpload($taiLieu->duong_dan_file);
         }

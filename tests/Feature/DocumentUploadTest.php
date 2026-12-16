@@ -18,6 +18,7 @@ class DocumentUploadTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        \Storage::fake('local');
         $this->folder = sys_get_temp_dir() . '/docs-' . bin2hex(random_bytes(10));
         $this->app->instance('path.public', $this->folder);
         $teacher = new NguoiDung();
@@ -70,6 +71,9 @@ class DocumentUploadTest extends TestCase
         $copy->ma_tai_lieu = 'C';
         $copy->save();
         $this->post(route('tailieu.update', 'A'), $this->payload('A'))->assertRedirect(route('tailieu.quanly'));
+        $version = \DB::table('document_versions')->first();
+        $this->assertSame("%PDF-1.4\n%%EOF", \Storage::disk('local')->get($version->path));
+        $this->get(route('versions.download', $version->id))->assertOk();
         $this->assertFileExists($this->folder . $first);
         $this->delete(route('tailieu.destroy', 'C'))->assertRedirect(route('tailieu.quanly'));
         $this->assertFileDoesNotExist($this->folder . $first);
@@ -83,6 +87,8 @@ class DocumentUploadTest extends TestCase
         TaiLieu::updating(fn () => false);
         $this->post(route('tailieu.update', 'A'), $this->payload('A'))->assertStatus(500);
         $this->assertFileExists($this->folder . $first);
+        $this->assertDatabaseCount('document_versions', 0);
+        $this->assertEmpty(\Storage::disk('local')->allFiles('versions'));
         $this->assertCount(1, File::files($this->folder . '/uploads'));
     }
 }
