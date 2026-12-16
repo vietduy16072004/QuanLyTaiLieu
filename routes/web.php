@@ -35,6 +35,8 @@ Route::get('/chi-tiet-tai-lieu/{ma_tai_lieu}', [HomeController::class, 'show'])-
 // (Sinh viên, Giảng viên, Admin đều vào được)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
+    Route::get('/requests', [\App\Http\Controllers\MaterialRequestController::class, 'index'])->name('requests');
+    Route::post('/requests/{id?}', [\App\Http\Controllers\MaterialRequestController::class, 'save'])->name('requests.save');
     Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports');
     Route::post('/report/{id}', [\App\Http\Controllers\ReportController::class, 'report'])->name('report');
     Route::post('/reports/{id}/resolve', [\App\Http\Controllers\ReportController::class, 'resolve'])->name('report.resolve');

@@ -83,6 +83,8 @@ Administrators can preview a UTF-8 CSV on the subjects page. Use the header `ma_
 
 Report a problem from a document detail page. Reports are limited to one per reader and document. The Reports page shows the reader their submissions and any resolutions. Administrators can review all reports and record a response.
 
+Request material for a specific subject. Lecturers and administrators can respond with an existing document code for that subject. The requester can review the link and close the request.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
