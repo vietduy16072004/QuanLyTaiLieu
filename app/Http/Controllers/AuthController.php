@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use App\Models\NguoiDung;
 use App\Models\Khoa; 
@@ -26,17 +27,10 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
             
-            // Lấy thông tin user vừa đăng nhập
-            $user = Auth::user(); 
-
-            // --- ĐOẠN CODE QUAN TRỌNG NHẤT ---
-            // Tìm trong bảng 'sessions', xóa tất cả dòng nào là của user này
-            // NHƯNG CHỪA LẠI dòng session hiện tại (vừa tạo xong)
             DB::table('sessions')
-                ->where('user_id', $user->ma_nguoi_dung) // Cột user_id trong bảng sessions
-                ->where('id', '!=', Session::getId())    // Khác ID phiên hiện tại
+                ->where('user_id', Auth::user()->ma_nguoi_dung)
+                ->where('id', '!=', $request->session()->getId())
                 ->update(['is_kicked' => 1]);
-            // ---------------------------------
 
             return redirect()->intended('/'); 
         }

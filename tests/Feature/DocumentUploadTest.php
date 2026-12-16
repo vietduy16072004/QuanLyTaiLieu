@@ -25,11 +25,6 @@ class DocumentUploadTest extends TestCase
             'ma_nguoi_dung' => 'GV01', 'ho_ten' => 'Demo', 'vai_tro' => 'giang_vien',
             'email' => 'demo@example.test', 'mat_khau' => 'unused',
         ])->save();
-        // The production sessions table is provisioned outside the document migrations.
-        \Illuminate\Support\Facades\Schema::create('sessions', function ($table) {
-            $table->string('id')->primary();
-            $table->boolean('is_kicked')->default(false);
-        });
         $this->actingAs($teacher);
     }
 
