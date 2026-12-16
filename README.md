@@ -91,6 +91,8 @@ Request material for a specific subject. Lecturers and administrators can respon
 
 The private inbox lists new uploads for followed subjects, responses to material requests and resolutions of document reports. Open the linked page or mark messages as read. No email is sent.
 
+Compare upload counts on the dashboard by choosing two inclusive dates. The comparison period immediately precedes the selected interval and spans the same number of days. Counts cover currently published documents. The year chart stays independent.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
