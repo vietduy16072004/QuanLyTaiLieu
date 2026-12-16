@@ -44,6 +44,11 @@ class DocumentPaginationTest extends TestCase
             $this->assertSame(['TL04'], $result->pluck('ma_tai_lieu')->all());
         }
         $this->get('/?tu_khoa=Progress&format=Word')->assertOk()->assertSee('0 tài liệu');
+        DB::table('loai_tai_lieu')->insert(['ma_loai' => 'A', 'ten_loai' => 'Type A']);
+        DB::table('tai_lieu')->whereIn('ma_tai_lieu', ['TL02', 'TL03'])->update(['ma_loai' => 'A']);
+        $related = $this->get(route('tailieu.detail', 'TL02'))->assertOk()->viewData('related');
+        $this->assertSame(['TL03'], $related->pluck('ma_tai_lieu')->all());
+        $this->get(route('tailieu.detail', 'TL01'))->assertDontSee('Tài liệu liên quan');
         $first = $this->get('/?tu_khoa=Demo')->assertOk()->assertSee('Trang sau');
         $page = $first->viewData('dsTaiLieu');
         $this->assertCount(20, $page);
