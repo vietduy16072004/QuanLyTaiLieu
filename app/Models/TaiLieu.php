@@ -23,6 +23,22 @@ class TaiLieu extends Model
         'ma_nguoi_dang', 'ma_khoa', 'ma_loai', 'ma_mon'
     ];
 
+    protected static function booted()
+    {
+        static::created(function ($item) {
+            if (!$item->ma_mon) {
+                return;
+            }
+            \DB::table('subject_follows')->where('subject', $item->ma_mon)->orderBy('owner')
+                ->chunk(250, function ($followers) use ($item) {
+                    \DB::table('library_inbox')->insert($followers->map(fn ($row) => [
+                        'owner' => $row->owner, 'destination' => 'feed',
+                        'message' => 'Tài liệu mới: ' . mb_substr($item->tieu_de, 0, 200),
+                    ])->all());
+                });
+        });
+    }
+
     public const FILE_GROUPS = [
         'PDF' => ['pdf'],
         'Word' => ['doc', 'docx'],

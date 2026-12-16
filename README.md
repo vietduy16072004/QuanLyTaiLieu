@@ -87,6 +87,8 @@ Report a problem from a document detail page. Reports are limited to one per rea
 
 Request material for a specific subject. Lecturers and administrators can respond with an existing document code for that subject. The requester can review the link and close the request.
 
+The private inbox lists new uploads for followed subjects, responses to material requests and resolutions of document reports. Open the linked page or mark messages as read. No email is sent.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
