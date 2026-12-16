@@ -115,6 +115,7 @@ Route::middleware(['auth', 'quan_ly'])->group(function () {
     Route::post('/loai-tai-lieu/xoa/{id}', [App\Http\Controllers\LoaiTaiLieuController::class, 'destroy'])->name('loaitailieu.destroy');
 
     // --- QUẢN LÝ MÔN HỌC ---
+    Route::post('/mon-hoc/import', [App\Http\Controllers\MonHocController::class, 'import'])->name('subjects.import');
     Route::get('/mon-hoc', [App\Http\Controllers\MonHocController::class, 'index'])->name('monhoc.index');
     Route::get('/mon-hoc/them', [App\Http\Controllers\MonHocController::class, 'create'])->name('monhoc.create');
     Route::post('/mon-hoc/luu', [App\Http\Controllers\MonHocController::class, 'store'])->name('monhoc.store');
