@@ -31,6 +31,22 @@ class TaiLieu extends Model
 
     public function scopeBrowse($query, array $filters, string $dateColumn = 'tai_lieu.ngay_tao')
     {
+        $dates = validator($filters, [
+            'from' => 'nullable|date_format:Y-m-d',
+            'to' => 'nullable|date_format:Y-m-d',
+        ])->validate();
+        $start = $dates['from'] ?? null;
+        $end = $dates['to'] ?? null;
+        if ($start && $end && $start > $end) {
+            [$start, $end] = [$end, $start];
+        }
+        if ($start) {
+            $query->where($dateColumn, '>=', $start);
+        }
+        if ($end) {
+            $query->where($dateColumn, '<', \Carbon\Carbon::parse($end)->addDay()->toDateString());
+        }
+
         $group = $filters['format'] ?? null;
         if (is_string($group) && isset(self::FILE_GROUPS[$group])) {
             $query->where(function ($match) use ($group) {

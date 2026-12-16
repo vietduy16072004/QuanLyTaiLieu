@@ -195,8 +195,8 @@ class TaiLieuController extends Controller
             });
         }
 
-        $dsTaiLieu = $query->browse($request->only('format', 'sort'), $dateColumn)
-            ->paginate(20)->appends($request->only('tu_khoa', 'format', 'sort'));
+        $dsTaiLieu = $query->browse($request->only('format', 'sort', 'from', 'to'), $dateColumn)
+            ->paginate(20)->appends($request->only('tu_khoa', 'format', 'sort', 'from', 'to'));
         if ($dsTaiLieu->currentPage() > $dsTaiLieu->lastPage()) {
             return redirect($dsTaiLieu->url($dsTaiLieu->lastPage()));
         }
