@@ -18,16 +18,31 @@ class NguoiDungController extends Controller
     }
 
     // 1. Danh sách người dùng
-    public function index()
+    public function index(Request $request)
     {
         $this->checkAdmin();
-        // Lấy danh sách, trừ tài khoản admin đang đăng nhập
-        $dsNguoiDung = NguoiDung::with('khoa')
-                        ->where('ma_nguoi_dung', '!=', Auth::user()->ma_nguoi_dung)
-                        ->orderBy('created_at', 'desc')
-                        ->get();
-                        
-        return view('nguoidung.index', compact('dsNguoiDung'));
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'role' => 'nullable|in:quan_tri,giang_vien,sinh_vien',
+            'department' => 'nullable|string|max:10',
+        ]);
+        $query = NguoiDung::with('khoa')->where('ma_nguoi_dung', '!=', Auth::id());
+        if ($request->filled('q')) {
+            $query->where(function ($match) use ($filters) {
+                $match->where('ma_nguoi_dung', 'like', '%' . $filters['q'] . '%')
+                    ->orWhere('ho_ten', 'like', '%' . $filters['q'] . '%');
+            });
+        }
+        if ($request->filled('role')) {
+            $query->where('vai_tro', $filters['role']);
+        }
+        if ($request->filled('department')) {
+            $query->where('ma_khoa', $filters['department']);
+        }
+        $dsNguoiDung = $query->orderByDesc('created_at')->orderBy('ma_nguoi_dung')
+            ->paginate(20)->appends($filters);
+        $departments = Khoa::orderBy('ten_khoa')->get();
+        return view('nguoidung.index', compact('dsNguoiDung', 'departments'));
     }
 
     // 2. Form thêm mới
