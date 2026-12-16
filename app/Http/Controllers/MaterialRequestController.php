@@ -40,6 +40,11 @@ class MaterialRequestController extends Controller
                 TaiLieu::where('ma_mon', $entry->subject)->findOrFail($data['answer']);
             }
             DB::table('material_requests')->where('id', $id)->where('closed', false)->update($data);
+            if (isset($data['answer']) && $entry->answer !== $data['answer']) {
+                DB::table('library_inbox')->insert([
+                    'owner' => $entry->owner, 'message' => "Có phản hồi cho yêu cầu #$id", 'destination' => 'requests',
+                ]);
+            }
         }
         return redirect()->route('requests');
     }

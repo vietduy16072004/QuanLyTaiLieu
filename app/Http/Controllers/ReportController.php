@@ -34,6 +34,10 @@ class ReportController extends Controller
         abort_unless($request->user()->vai_tro === 'quan_tri', 403);
         $data = $request->validate(['resolution' => 'required|string|max:500']);
         abort_unless(DB::table('document_reports')->whereNull('resolution')->where('id', $id)->update($data), 409);
+        DB::table('library_inbox')->insert([
+            'owner' => DB::table('document_reports')->where('id', $id)->value('owner'),
+            'message' => "Đã xử lý báo lỗi #$id", 'destination' => 'reports',
+        ]);
         return back();
     }
 }
