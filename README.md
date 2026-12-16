@@ -109,6 +109,8 @@ Administrators can preview affected documents (including trash) and drafts befor
 
 The metadata report shows missing subjects, types and descriptions with a department filter and direct edit links. Lecturers see only their own active documents. Administrators see the full active catalog. Refresh after corrections to recheck the report.
 
+Select up to 25 documents on a metadata report page to change subject, type or both. Review the old and new codes before confirming. The server checks edit access and rejects stale previews. Each modified document gets a history entry in the same transaction.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
