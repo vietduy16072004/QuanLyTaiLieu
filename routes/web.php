@@ -36,6 +36,7 @@ Route::get('/chi-tiet-tai-lieu/{ma_tai_lieu}', [HomeController::class, 'show'])-
 // (Sinh viên, Giảng viên, Admin đều vào được)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
+    Route::get('metadata-quality', [\App\Http\Controllers\QualityController::class, 'index'])->name('quality.index');
     Route::post('merge-types', [\App\Http\Controllers\TypeMergeController::class, 'merge'])->name('types.merge');
     Route::get('document-events', [\App\Http\Controllers\EventController::class, 'index'])->name('events.index');
     Route::post('/collections/{id}/share', [\App\Http\Controllers\CollectionController::class, 'share'])->name('collections.share');
