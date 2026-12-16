@@ -23,7 +23,7 @@
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
                         <input type="search" name="tu_khoa" aria-label="Từ khóa tìm kiếm" class="form-control border-start-0 ps-0 bg-light"
-                               placeholder="Tìm kiếm..." value="{{ request('tu_khoa') }}"
+                               placeholder="Mã, tiêu đề hoặc mô tả" maxlength="255" value="{{ request('tu_khoa') }}"
                                enterkeyhint="search">
                     </div>
                 </div>
