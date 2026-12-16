@@ -21,6 +21,11 @@ class FavoriteTest extends TestCase
             'ma_tai_lieu' => 'TL01', 'ma_nguoi_dang' => 'SV01',
             "tieu_de" => "Duy's notes", 'duong_dan_file' => 'demo.pdf',
         ]);
+        $link = route('tailieu.detail', 'TL01');
+        $this->get($link . '?source=demo')->assertOk()
+            ->assertSee('data-copy="' . $link . '"', false)
+            ->assertSee("Duy's notes. " . $link)
+            ->assertDontSee('source=demo');
         $url = route('tailieu.favorite', 'TL01');
         $this->post($url, ['favorite' => 1])->assertRedirect(route('login'));
         $this->actingAs(NguoiDung::findOrFail('SV01'));
