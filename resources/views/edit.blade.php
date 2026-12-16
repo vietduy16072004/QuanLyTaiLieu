@@ -1,6 +1,15 @@
 @extends('layout')
 
 @section('content')
+@php $versions = DB::table('document_versions')->where('document', $taiLieu->ma_tai_lieu)->orderByDesc('id')->get(); @endphp
+@if($versions->isNotEmpty())
+    <details class="mb-3">
+        <summary>Phiên bản trước ({{ $versions->count() }})</summary>
+        @foreach($versions as $version)
+            <a class="d-block" href="{{ route('versions.download', $version->id) }}">#{{ $version->id }} · {{ $version->saved_at }}</a>
+        @endforeach
+    </details>
+@endif
 
 @php
     // XỬ LÝ ĐIỀU HƯỚNG QUAY LẠI
