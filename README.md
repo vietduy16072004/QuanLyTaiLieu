@@ -10,7 +10,7 @@ A Laravel 8 and Blade application for sharing course materials. Students can sea
 
 | Location | Search options |
 | --- | --- |
-| Catalog | Combine a title keyword with a department, subject and document category. |
+| Catalog | Enter an exact document code or combine a title or description keyword with a department, subject and document category. |
 | My documents | Search your uploads by part of a title or an exact document code. |
 | Favorites | Search saved documents using the same title and code options. |
 

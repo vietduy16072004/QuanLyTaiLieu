@@ -24,7 +24,14 @@ class HomeController extends Controller
 
         // --- CÁC BỘ LỌC ---
         if ($request->filled('tu_khoa')) {
-            $query->where('tieu_de', 'like', '%' . $request->tu_khoa . '%');
+            $request->validate(['tu_khoa' => 'string|max:255']);
+            $term = $request->input('tu_khoa');
+            $pattern = '%' . strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $query->where(function ($match) use ($term, $pattern) {
+                $match->where('ma_tai_lieu', $term)
+                    ->orWhereRaw("tieu_de LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("mo_ta LIKE ? ESCAPE '!'", [$pattern]);
+            });
         }
         if ($request->filled('ma_loai')) { // Lọc theo Loại
             $query->where('ma_loai', $request->ma_loai);
