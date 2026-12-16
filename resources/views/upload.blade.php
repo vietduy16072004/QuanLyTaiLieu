@@ -29,6 +29,9 @@
                         </div>
                     @endif
 
+                    @foreach(DB::table('document_drafts')->where('owner', auth()->id())->get() as $draft)
+                        <a class="d-block mb-2" href="{{ route('draft.show', $draft->id) }}">Bản nháp · {{ json_decode($draft->metadata)->tieu_de }}</a>
+                    @endforeach
                     <form action="{{ route('tailieu.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         
@@ -104,6 +107,7 @@
                         <!-- Button -->
                         <div class="d-flex justify-content-end gap-2 border-top pt-3">
                             <a href="{{ route('tailieu.quanly') }}" class="btn btn-light btn-sm border px-4">Hủy bỏ</a>
+                            <button name="draft" value="1" class="btn btn-outline-primary btn-sm">Lưu bản nháp</button>
                             <button type="submit" class="btn btn-primary btn-sm px-4 fw-bold">
                                 <i class="fas fa-save me-1"></i> Lưu tài liệu
                             </button>

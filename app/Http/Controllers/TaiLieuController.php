@@ -50,6 +50,21 @@ class TaiLieuController extends Controller
             $taiLieu->ma_khoa = Auth::user()->ma_khoa;
         }
 
+        if ($request->boolean('draft')) {
+            $disk = \Storage::disk('local');
+            $path = $request->file('file_upload')->store('drafts', 'local');
+            abort_unless($path, 500);
+            try {
+                $id = \DB::table('document_drafts')->insertGetId([
+                    'owner' => Auth::id(), 'path' => $path,
+                    'metadata' => json_encode($taiLieu->getAttributes(), JSON_THROW_ON_ERROR),
+                ]);
+            } catch (\Throwable $error) {
+                $disk->delete($path);
+                throw $error;
+            }
+            return redirect()->route('draft.show', $id);
+        }
         $this->saveDocument($taiLieu, $request);
 
         return redirect()->route('tailieu.quanly')->with('success', 'Đã thêm tài liệu thành công!');

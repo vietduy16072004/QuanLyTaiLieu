@@ -71,6 +71,8 @@ Choose a file on the upload or edit form to see its name and size. Supported ima
 
 Administrators can filter users by partial ID or name, department and role. Each page contains up to 20 accounts and excludes the current administrator.
 
+Save a draft from the upload form. Reopen it from the same page and review the code, title and description before publishing. Draft files stay on the private local disk under storage/app/drafts. Keep this path outside the web root. Only published files are copied into public/uploads.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
