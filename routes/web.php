@@ -36,6 +36,7 @@ Route::get('/chi-tiet-tai-lieu/{ma_tai_lieu}', [HomeController::class, 'show'])-
 // (Sinh viên, Giảng viên, Admin đều vào được)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
+    Route::get('document-events', [\App\Http\Controllers\EventController::class, 'index'])->name('events.index');
     Route::post('/collections/{id}/share', [\App\Http\Controllers\CollectionController::class, 'share'])->name('collections.share');
     Route::get('/inbox', [\App\Http\Controllers\InboxController::class, 'index'])->name('inbox');
     Route::post('/inbox/{id}', [\App\Http\Controllers\InboxController::class, 'mark'])->name('inbox.mark');
