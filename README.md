@@ -97,6 +97,8 @@ The dashboard shows daily counts of accepted full-file GET requests to the docum
 
 Run `php artisan library:usage` to measure current, archived, draft and trashed files by department. The command reads the filesystem on demand and counts each path once. Cross-department paths appear under shared. Unmeasured files are counted separately from known bytes.
 
+Run `php artisan library:audit` locally to inspect missing references and unreferenced files in the managed upload, draft, version and trash directories. This read-only command checks the top level of each directory, skips symlinks, and returns exit code 1 for findings. Review paths privately before taking action.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.

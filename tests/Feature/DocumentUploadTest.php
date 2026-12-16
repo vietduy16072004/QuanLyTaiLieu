@@ -84,6 +84,18 @@ class DocumentUploadTest extends TestCase
         $this->artisan('library:usage')->assertExitCode(0);
     }
 
+    public function test_file_audit_never_removes_unreferenced_uploads()
+    {
+        $this->post(route('tailieu.store'), $this->payload('A'));
+        $this->artisan('library:audit')->assertExitCode(0);
+        $file = $this->folder . '/uploads/unattached.pdf';
+        file_put_contents($file, 'retain');
+        File::delete($this->folder . TaiLieu::findOrFail('A')->duong_dan_file);
+        $this->artisan('library:audit')->expectsOutput('Findings: 2')->assertExitCode(1);
+        $this->assertSame('retain', file_get_contents($file));
+        $this->assertDatabaseCount('tai_lieu', 1);
+    }
+
     private function payload($id)
     {
         File::ensureDirectoryExists($this->folder);
