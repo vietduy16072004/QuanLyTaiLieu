@@ -154,9 +154,17 @@ class TaiLieuController extends Controller
     }
 
     // 7. Xử lý Yêu thích
-    public function toggleFavorite($id)
+    public function updateFavorite(Request $request, $id)
     {
-        Auth::user()->taiLieuYeuThich()->toggle($id);
+        $request->validate(['favorite' => 'required|boolean']);
+        $document = TaiLieu::findOrFail($id);
+        $favorites = $request->user()->taiLieuYeuThich();
+        if ($request->boolean('favorite')) {
+            $favorites->syncWithoutDetaching([$document->getKey()]);
+        } else {
+            $favorites->detach($document->getKey());
+        }
+
         return redirect()->back()->with('success', 'Đã cập nhật danh sách yêu thích!');
     }
 
