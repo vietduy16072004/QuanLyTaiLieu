@@ -52,9 +52,7 @@
 
                                     <a href="{{ route('tailieu.download', $tl->ma_tai_lieu) }}" class="text-primary mx-1"><i class="fas fa-download"></i></a>
 
-                                    <a href="{{ route('tailieu.favorite', $tl->ma_tai_lieu) }}" class="text-danger mx-1" title="Bỏ yêu thích" onclick="return confirm('Bỏ tài liệu này khỏi danh sách yêu thích?');">
-                                        <i class="fas fa-heart"></i>
-                                    </a>
+                                    @include('partials.favorite', ['document' => $tl, 'liked' => true, 'buttonClass' => 'btn btn-link text-danger p-0 mx-1', 'showLabel' => false, 'confirmRemoval' => true])
                                 </td>
                             </tr>
                             @endforeach
@@ -105,10 +103,7 @@
                                 <a href="{{ route('tailieu.download', $tl->ma_tai_lieu) }}" class="btn btn-outline-primary">
                                     <i class="fas fa-download"></i>
                                 </a>
-                                <a href="{{ route('tailieu.favorite', $tl->ma_tai_lieu) }}" class="btn btn-outline-danger"
-                                    onclick="return confirm('Bỏ tài liệu này khỏi danh sách yêu thích?');">
-                                    <i class="fas fa-heart"></i>
-                                </a>
+                                @include('partials.favorite', ['document' => $tl, 'liked' => true, 'buttonClass' => 'btn btn-outline-danger', 'showLabel' => false, 'confirmRemoval' => true])
                             </div>
                         </div>
                     </div>

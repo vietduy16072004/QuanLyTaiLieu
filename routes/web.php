@@ -45,7 +45,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/ho-so/doi-mat-khau', [App\Http\Controllers\ProfileController::class, 'changePassword'])->name('profile.changePassword');
     
     // --- YÊU THÍCH TÀI LIỆU ---
-    Route::get('/tai-lieu/yeu-thich/{id}', [TaiLieuController::class, 'toggleFavorite'])->name('tailieu.favorite');
+    Route::post('/tai-lieu/yeu-thich/{id}', [TaiLieuController::class, 'updateFavorite'])->name('tailieu.favorite');
     // Route xem danh sách yêu thích
     Route::get('/tai-lieu/tu-yeu-thich', [TaiLieuController::class, 'danhSachYeuThich'])->name('tailieu.ds_yeuthich');
     // Route quản lý tài liệu của người dùng

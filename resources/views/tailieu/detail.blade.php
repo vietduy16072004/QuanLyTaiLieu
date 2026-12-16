@@ -41,9 +41,7 @@
                             </a>
 
                             @if(Auth::user()->vai_tro != 'quan_tri')
-                                <a href="{{ route('tailieu.favorite', $taiLieu->ma_tai_lieu) }}" class="btn btn-outline-danger">
-                                    @if($daThich) <i class="fas fa-heart"></i> Đã thích @else <i class="far fa-heart"></i> Yêu thích @endif
-                                </a>
+                                @include('partials.favorite', ['document' => $taiLieu, 'liked' => $daThich, 'buttonClass' => 'btn btn-outline-danger', 'showLabel' => true, 'confirmRemoval' => false])
                             @endif
                         @else
                             <a href="{{ route('login') }}" class="btn btn-primary" onclick="return confirm('Đăng nhập để xem?');">Xem trước</a>

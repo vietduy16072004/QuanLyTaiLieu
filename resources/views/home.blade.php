@@ -128,13 +128,7 @@
 
                                                 <!-- Giảng viên & Sinh viên: Thấy nút Yêu thích -->
                                                 @if(Auth::user()->vai_tro !== 'quan_tri')
-                                                    <a href="{{ route('tailieu.favorite', $tl->ma_tai_lieu) }}" class="btn btn-sm btn-light text-danger" title="Yêu thích">
-                                                        @if(in_array($tl->ma_tai_lieu, $daThich)) 
-                                                            <i class="fas fa-heart"></i>
-                                                        @else 
-                                                            <i class="far fa-heart"></i>
-                                                        @endif
-                                                    </a>
+                                                    @include('partials.favorite', ['document' => $tl, 'liked' => in_array($tl->ma_tai_lieu, $daThich, true), 'buttonClass' => 'btn btn-sm btn-light text-danger', 'showLabel' => false, 'confirmRemoval' => false])
                                                 @endif
                                                 
                                                 <!-- Chỉ Admin: Thấy nút Sửa & Xóa -->
@@ -237,13 +231,7 @@
                                     
                                     <!-- Nếu KHÔNG phải Admin (Giảng viên/Sinh viên): Hiện Yêu thích -->
                                     @else
-                                    <a href="{{ route('tailieu.favorite', $tl->ma_tai_lieu) }}" class="btn btn-outline-danger btn-sm w-100">
-                                        @if(in_array($tl->ma_tai_lieu, $daThich)) 
-                                            <i class="fas fa-heart me-1"></i> Đã thích 
-                                        @else 
-                                            <i class="far fa-heart me-1"></i> Yêu thích 
-                                        @endif
-                                    </a>
+                                    @include('partials.favorite', ['document' => $tl, 'liked' => in_array($tl->ma_tai_lieu, $daThich, true), 'buttonClass' => 'btn btn-outline-danger btn-sm w-100', 'showLabel' => true, 'confirmRemoval' => false])
                                     @endif
                                 @endauth
                             </div>
