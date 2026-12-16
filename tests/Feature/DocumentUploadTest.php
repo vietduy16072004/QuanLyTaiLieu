@@ -71,6 +71,19 @@ class DocumentUploadTest extends TestCase
         $this->assertDatabaseHas('daily_downloads', ['day' => now()->toDateString(), 'requests' => 1]);
     }
 
+    public function test_inventory_counts_shared_paths_once_and_separates_unmeasured_files()
+    {
+        $this->post(route('tailieu.store'), $this->payload('A'));
+        $copy = TaiLieu::findOrFail('A')->replicate();
+        $copy->ma_tai_lieu = 'B';
+        $copy->save();
+        $inventory = new \App\Services\FileInventory();
+        $this->assertSame(1, $inventory->summary()[0][2]);
+        File::delete($this->folder . $copy->duong_dan_file);
+        $this->assertSame(1, $inventory->summary()[0][4]);
+        $this->artisan('library:usage')->assertExitCode(0);
+    }
+
     private function payload($id)
     {
         File::ensureDirectoryExists($this->folder);

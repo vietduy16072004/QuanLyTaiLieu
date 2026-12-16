@@ -95,6 +95,8 @@ Compare upload counts on the dashboard by choosing two inclusive dates. The comp
 
 The dashboard shows daily counts of accepted full-file GET requests to the document download route since this feature was enabled. Missing files, range requests, HEAD, direct public URLs and version downloads are excluded. Counts do not indicate completed transfers or unique readers.
 
+Run `php artisan library:usage` to measure current, archived, draft and trashed files by department. The command reads the filesystem on demand and counts each path once. Cross-department paths appear under shared. Unmeasured files are counted separately from known bytes.
+
 ## Tests
 
 Run `php vendor/bin/phpunit`. The [test bootstrap](tests/CreatesApplication.php) uses an in-memory SQLite database. Tests cover sign-in, department setup, search and pagination, file filters, ordering, favorites, Unicode filenames and recovery after a failed replacement.
