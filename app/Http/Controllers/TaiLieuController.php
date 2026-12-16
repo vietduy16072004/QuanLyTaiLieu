@@ -204,11 +204,65 @@ class TaiLieuController extends Controller
     // 6. Xử lý Xóa
     public function destroy($id)
     {
-        $taiLieu = $this->editable($id);
-        if ($taiLieu->delete()) {
-            $this->removeUnusedUpload($taiLieu->duong_dan_file);
+        $item = $this->editable($id);
+        $disk = \Storage::disk('local');
+        $archive = 'trash/' . \Str::random(40) . '.' . pathinfo($item->duong_dan_file, PATHINFO_EXTENSION);
+        try {
+            \DB::transaction(function () use ($item, $disk, $archive) {
+                $current = TaiLieu::lockForUpdate()->findOrFail($item->getKey());
+                abort_if($current->duong_dan_file !== $item->duong_dan_file, 409);
+                $source = public_path(ltrim($item->duong_dan_file, '/'));
+                if (is_file($source)) {
+                    $stream = fopen($source, 'rb');
+                    try {
+                        abort_unless($disk->put($archive, $stream), 500);
+                    } finally {
+                        if (is_resource($stream)) {
+                            fclose($stream);
+                        }
+                    }
+                    $current->trash_path = $archive;
+                    abort_unless($current->save(), 500);
+                }
+                abort_unless($current->delete(), 500);
+            });
+        } catch (\Throwable $error) {
+            $disk->delete($archive);
+            throw $error;
         }
-        return redirect()->route('tailieu.quanly')->with('success', 'Đã xóa tài liệu!');
+        $this->removeUnusedUpload($item->duong_dan_file);
+        return back()->with('success', 'Đã chuyển vào thùng rác');
+    }
+
+    public function restore($id)
+    {
+        $disk = \Storage::disk('local');
+        $target = null;
+        try {
+            $source = \DB::transaction(function () use ($id, $disk, &$target) {
+                $item = TaiLieu::onlyTrashed()->where('ma_nguoi_dang', Auth::id())->lockForUpdate()->findOrFail($id);
+                $source = $item->trash_path;
+                if ($source) {
+                    abort_unless($disk->exists($source), 404);
+                    File::ensureDirectoryExists(public_path('uploads'));
+                    $item->duong_dan_file = '/uploads/' . \Str::random(40) . '.' . pathinfo($source, PATHINFO_EXTENSION);
+                    $target = public_path(ltrim($item->duong_dan_file, '/'));
+                    abort_unless(copy($disk->path($source), $target), 500);
+                    $item->trash_path = null;
+                }
+                abort_unless($item->restore(), 500);
+                return $source;
+            });
+        } catch (\Throwable $error) {
+            if ($target) {
+                File::delete($target);
+            }
+            throw $error;
+        }
+        if ($source) {
+            $disk->delete($source);
+        }
+        return back()->with('success', 'Đã khôi phục tài liệu');
     }
 
     // 7. Xử lý Yêu thích

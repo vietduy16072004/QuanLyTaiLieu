@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class TaiLieu extends Model
 {
+    use \Illuminate\Database\Eloquent\SoftDeletes;
+
     protected $table = 'tai_lieu';
     protected $primaryKey = 'ma_tai_lieu';
     public $incrementing = false;

@@ -67,7 +67,7 @@ class HomeController extends Controller
                     'tong_khoa' => Khoa::count(),
                 ];
 
-                $chartData = DB::table('tai_lieu')
+                $chartData = TaiLieu::query()
                     ->join('khoa', 'tai_lieu.ma_khoa', '=', 'khoa.ma_khoa')
                     ->select('khoa.ten_khoa', DB::raw('count(*) as total'))
                     ->groupBy('khoa.ten_khoa')
