@@ -70,6 +70,28 @@
         </div>
     </div>
 
+    @auth
+        <details class="mb-3">
+            <summary>Bộ lọc đã lưu ({{ count($savedFilters) }})</summary>
+            <form class="d-flex flex-wrap gap-2 my-2" method="POST" action="{{ route('filters.save') }}">
+                @csrf
+                @foreach(request()->only(['tu_khoa','ma_loai','ma_khoa','ma_mon','format','sort','from','to']) as $key => $value)
+                    @if(is_string($value))
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endif
+                @endforeach
+                <input class="form-control w-auto" name="name" aria-label="Tên bộ lọc" placeholder="Tên bộ lọc" required maxlength="80">
+                <button class="btn btn-primary btn-sm">Lưu kết quả lọc hiện tại</button>
+            </form>
+            @foreach($savedFilters as $saved)
+                <form class="d-inline-block me-2" action="{{ route('filters.remove', $saved->id) }}" method="POST">
+                    @csrf @method('DELETE')
+                    <a href="{{ route('home', json_decode($saved->criteria, true)) }}">{{ $saved->name }}</a>
+                    <button class="btn btn-sm text-danger" aria-label="Xóa bộ lọc {{ $saved->name }}">×</button>
+                </form>
+            @endforeach
+        </details>
+    @endauth
     <!-- 1. GIAO DIỆN DESKTOP (Bảng) -->
     <div class="d-none d-md-block">
         <div class="card border-0 shadow-sm">

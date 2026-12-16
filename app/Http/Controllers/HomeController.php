@@ -75,7 +75,9 @@ class HomeController extends Controller
         }
 
         // Truyền thêm $dsLoai sang View
-        return view('home', compact('dsTaiLieu', 'dsKhoa', 'dsMonHoc', 'dsLoai', 'daThich', 'thongKe', 'chartLabels', 'chartValues'));
+        $savedFilters = Auth::check()
+            ? DB::table('saved_filters')->where('owner', Auth::id())->orderBy('name')->get() : [];
+        return view('home', compact('savedFilters', 'dsTaiLieu', 'dsKhoa', 'dsMonHoc', 'dsLoai', 'daThich', 'thongKe', 'chartLabels', 'chartValues'));
     }
 
     public function show($id)

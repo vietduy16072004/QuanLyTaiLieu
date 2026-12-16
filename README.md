@@ -24,6 +24,8 @@ On a document detail page, copy its permanent link or a citation containing the 
 
 Document details suggest up to five other materials, prioritizing the same subject and then the same category. Unclassified documents do not produce unrelated suggestions.
 
+After running the migrations, sign in, apply a catalog search, then expand Saved filters to name it. Reusing a name updates that search. Open a saved search on any device with the same account, or remove it with the adjacent button.
+
 ## Local setup
 
 Use PHP 8.2, Composer 2 and MySQL. Enable `mbstring`, `fileinfo`, `pdo_mysql` and `pdo_sqlite`. The test suite uses SQLite.
