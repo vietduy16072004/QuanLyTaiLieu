@@ -47,6 +47,19 @@ class DocumentUploadTest extends TestCase
         ])->assertSessionHasErrors('file_upload');
     }
 
+    public function test_matching_bytes_warn_only_the_same_owner()
+    {
+        $this->post(route('tailieu.store'), $this->payload('D1'))->assertSessionMissing('duplicate_code');
+        $this->post(route('tailieu.store'), $this->payload('D2'))->assertSessionHas('duplicate_code', 'D1');
+        $this->get(route('tailieu.quanly'))->assertSee('trùng nội dung');
+        \DB::table('nguoi_dung')->insert([
+            'ma_nguoi_dung' => 'GV02', 'ho_ten' => 'Another', 'vai_tro' => 'giang_vien',
+            'email' => 'another@example.test', 'mat_khau' => 'unused',
+        ]);
+        $this->actingAs(NguoiDung::findOrFail('GV02'))->post(route('tailieu.store'), $this->payload('D3'))
+            ->assertSessionMissing('duplicate_code');
+    }
+
     private function payload($id)
     {
         File::ensureDirectoryExists($this->folder);
